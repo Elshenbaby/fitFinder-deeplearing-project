@@ -1,0 +1,13 @@
+{% if error and not results %}
+  <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ error }}</div>
+{% else %}
+  <div class="mb-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+    <span class="font-medium text-slate-700">Skills found in your text ({{ query_skills|length }}):</span>
+    <div class="mt-1">{% include "matching/partials/chips.html" with skills=query_skills empty="none from the skills list" %}</div>
+  </div>
+  {% if mode == "jobs" %}
+    {% include "matching/partials/job_matches.html" %}
+  {% else %}
+    {% include "matching/partials/shortlist.html" %}
+  {% endif %}
+{% endif %}

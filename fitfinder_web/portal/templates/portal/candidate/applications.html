@@ -1,0 +1,44 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="caption" data-reveal>Applications</div>
+<h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Where things stand.</h1>
+
+<ul class="mt-12 space-y-3">
+  {% for a in apps %}
+    <li class="card p-6" data-reveal style="--d:{{ forloop.counter0 }}0ms">
+      <div class="grid grid-cols-12 gap-6 items-center">
+        <div class="col-span-12 md:col-span-5 flex items-center gap-4 min-w-0">
+          <span class="logo-tile w-12 h-12 text-lg">{{ a.job.company_initial }}</span>
+          <div class="min-w-0">
+            <a class="ink font-medium link-u truncate block" href="{% url 'c_job' a.job_id %}">{{ a.job.title }}</a>
+            <div class="text-sm ink-3 truncate">{{ a.job.company|default:"Imported job" }} · {% if a.origin == "invited" %}invited by the recruiter{% else %}applied{% endif %} {{ a.created_at|naturaltime }}</div>
+          </div>
+        </div>
+        <div class="col-span-9 md:col-span-5">
+          {% if a.status == "rejected" %}
+            <span class="status status-rejected">Not selected this time</span>
+          {% else %}
+            <ol class="flex items-center gap-1.5" aria-label="Progress">
+              {% for s in steps %}
+                <li class="flex-1">
+                  <div class="h-1 rounded-full" style="background:{% if forloop.counter0 <= a.step_index %}var(--accent){% else %}var(--line-2){% endif %}"></div>
+                  <div class="caption mt-2 {% if s == a.status %}ink{% endif %}" style="font-size:9.5px{% if s == a.status %};color:var(--cream){% endif %}">{{ s }}</div>
+                </li>
+              {% endfor %}
+            </ol>
+          {% endif %}
+        </div>
+        <div class="col-span-3 md:col-span-2 flex justify-end">{% include "portal/partials/ring.html" with score=a.fit_score size=54 %}</div>
+      </div>
+    </li>
+  {% empty %}
+    <li class="card p-12 text-center" style="border-style:dashed">
+      <div class="h-md">Nothing here yet.</div>
+      <p class="body mt-3">Your best-fit jobs are one click away.</p>
+      <a class="btn btn-primary mt-6" href="{% url 'c_jobs' %}" data-flip>Browse jobs</a>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

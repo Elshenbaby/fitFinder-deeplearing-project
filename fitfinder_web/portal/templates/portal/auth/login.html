@@ -1,0 +1,45 @@
+{% extends "portal/auth/_shell.html" %}
+{% block title %}Sign in{% endblock %}
+{% block aside %}
+  <div class="caption">Welcome back</div>
+  <h1 class="display h-xl mt-6">{% if side == "candidate" %}Your next<br>job, ranked.{% else %}Your shortlist<br>is waiting.{% endif %}</h1>
+{% endblock %}
+{% block form %}
+  <div class="caption">Sign in</div>
+  <h2 class="display h-lg mt-4">Choose your side.</h2>
+
+  <div class="mt-8 grid grid-cols-2 gap-2" role="tablist" aria-label="Side">
+    <a href="?as=recruiter" class="choice"><span class="choice-card block text-center text-sm py-3" {% if side != "candidate" %}style="border-color:var(--accent);background:var(--accent-soft)"{% endif %}><span class="ink font-medium">I'm hiring</span></span></a>
+    <a href="?as=candidate" class="choice"><span class="choice-card block text-center text-sm py-3" {% if side == "candidate" %}style="border-color:var(--accent);background:var(--accent-soft)"{% endif %}><span class="ink font-medium">I'm job hunting</span></span></a>
+  </div>
+
+  <form method="post" class="mt-6 space-y-5" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="card-2 p-4 text-sm" style="color:var(--miss);border-color:rgba(255,163,133,.35)">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+    <label class="block"><span class="ff-label caption">Email</span>{{ form.username }}{% for e in form.username.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <label class="block"><span class="ff-label caption">Password</span>{{ form.password }}{% for e in form.password.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary btn-lg w-full" data-flip>Sign in</button>
+  </form>
+  <p class="mt-6 text-sm ink-3">New here? <a class="ink link-u" href="{% url 'signup' %}?as={{ side|default:'recruiter' }}">Create an account</a></p>
+
+  {% if demo_accounts %}
+  <div class="mt-10">
+    <div class="flex items-center gap-3"><span class="caption">Or use a demo account</span><hr class="dash flex-1"></div>
+    <div class="mt-4 space-y-2">
+      {% for a in demo_accounts %}
+        <form method="post" action="{% url 'demo_login' a.role %}">{% csrf_token %}
+          <button class="w-full card-2 card-hover p-4 flex items-center gap-4 text-left">
+            <span class="avatar w-10 h-10" {% if a.role == "recruiter" %}style="background:var(--accent);color:#160904;border-color:var(--accent)"{% elif a.role == "candidate" %}style="background:var(--cream);color:var(--bg)"{% endif %}>{{ a.name|slice:":1" }}</span>
+            <span class="flex-1 min-w-0">
+              <span class="flex items-center gap-2"><span class="ink font-medium">{{ a.name }}</span><span class="pill" style="height:22px;font-size:10px">{{ a.label }}</span></span>
+              <span class="block text-xs ink-3 mt-1 truncate">{{ a.blurb }}</span>
+            </span>
+            <span class="ink-3">→</span>
+          </button>
+        </form>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+{% endblock %}

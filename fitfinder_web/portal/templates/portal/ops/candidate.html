@@ -1,0 +1,24 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}{{ cand.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'ops_candidates' %}" class="caption link-u">← all CVs</a>
+<div class="mt-8 grid lg:grid-cols-12 gap-10">
+  <section class="lg:col-span-8">
+    <div class="caption">{{ cand.category|humancat|default:"Candidate" }} · {{ cand.source }}</div>
+    <h1 class="display h-lg mt-3">{{ cand.name }}</h1>
+    <div class="prose-cv mt-8 card p-6 md:p-8 max-h-[75vh] overflow-y-auto scroll-thin">{{ cand.cv_text }}</div>
+  </section>
+  <aside class="lg:col-span-4 space-y-5">
+    <div class="card p-6"><div class="caption mb-3">Skills ({{ cand.skills|length }})</div>{% include "portal/partials/chips.html" with skills=cand.skills %}</div>
+    <div class="card p-6 text-sm ink-2 space-y-1"><div class="caption mb-3">Record</div>
+      <div>Account: <span class="mono ink">{{ cand.user.email|default:"none (imported)" }}</span></div>
+      <div>Embedded with: <span class="mono ink">{{ cand.embedding_model }}</span></div>
+      <div>Added {{ cand.created_at|naturaltime }}</div>
+    </div>
+    <div class="card p-6"><div class="caption mb-3">Applications</div>
+      {% for a in apps %}<div class="flex justify-between gap-3 py-2 text-sm border-b" style="border-color:var(--line)"><span class="ink-2 truncate">{{ a.job.title }}</span><span class="status status-{{ a.status }}">{{ a.get_status_display }}</span></div>{% empty %}<p class="text-sm ink-3">None</p>{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

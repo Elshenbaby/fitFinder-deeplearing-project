@@ -1,0 +1,53 @@
+{% extends "matching/base.html" %}
+{% block title %}Quick match{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">Quick match</h1>
+<p class="mt-1 text-sm text-slate-500">Paste a job description (or a CV) and get results instantly. Nothing is saved: only your text is embedded, then compared with the stored vectors.</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-1">
+    <form method="post" action="{% url 'quick_match' %}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3"
+          hx-post="{% url 'quick_match' %}" hx-target="#results" hx-indicator="#spin" hx-disabled-elt="find button">
+      {% csrf_token %}
+      <fieldset class="space-y-1 text-sm">
+        {% for value, label in form.fields.mode.choices %}
+          <label class="flex items-center gap-2">
+            <input type="radio" name="mode" value="{{ value }}" class="accent-indigo-600"
+                   {% if form.mode.value == value or not form.mode.value and value == 'candidates' %}checked{% endif %}
+                   onchange="document.getElementById('cat-field').style.display = this.value === 'jobs' ? 'none' : ''">
+            {{ label }}
+          </label>
+        {% endfor %}
+      </fieldset>
+      <label class="block text-sm">
+        <span class="font-medium text-slate-700">Text</span>
+        <textarea name="text" rows="10" required minlength="{{ min_chars }}" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  placeholder="e.g. Accountant with GAAP, reconciliations, month-end close and SAP experience...">{{ form.text.value|default:"" }}</textarea>
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <span class="text-slate-600">Results <output id="k-out" class="font-mono font-semibold">{{ form.k.value|default:10 }}</output></span>
+        <input type="range" name="k" min="5" max="50" step="1" value="{{ form.k.value|default:10 }}" class="accent-indigo-600"
+               oninput="document.getElementById('k-out').value = this.value">
+      </label>
+      <label id="cat-field" class="flex items-center gap-2 text-sm" {% if form.mode.value == 'jobs' %}style="display:none"{% endif %}>
+        <span class="text-slate-600">CV category</span>
+        <select name="category" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm">
+          <option value="">All</option>
+          {% for c in categories %}<option value="{{ c }}" {% if c == form.category.value %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60">Match</button>
+      <div id="spin" class="htmx-indicator text-center text-xs text-slate-500">embedding and ranking...</div>
+    </form>
+  </section>
+  <section class="lg:col-span-2">
+    <div id="results">
+      {% if results is not None or error %}
+        {% include "matching/partials/quick_results.html" %}
+      {% else %}
+        <div class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Results appear here.</div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+playwright>=1.40     # only for e2e/run_e2e.py (uses your installed Chrome, no browser download)

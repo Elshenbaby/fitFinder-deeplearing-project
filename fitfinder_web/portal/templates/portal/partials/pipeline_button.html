@@ -1,0 +1,5 @@
+{% if added %}
+  <span class="btn btn-sm is-done" aria-live="polite"><span class="dot"></span>In pipeline</span>
+{% else %}
+  <button class="btn btn-sm" hx-post="{% url 'r_invite' job.pk cand.pk %}" hx-swap="outerHTML" data-flip>Add to pipeline</button>
+{% endif %}

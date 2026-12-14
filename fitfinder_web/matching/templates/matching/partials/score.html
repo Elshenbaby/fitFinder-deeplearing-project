@@ -1,0 +1,9 @@
+{% load fitfinder %}<div class="w-full" title="Cosine similarity {{ score|floatformat:3 }} (bar length = score × 100%, clipped at 0)">
+  <div class="flex items-baseline justify-between text-xs">
+    <span class="font-mono font-semibold text-slate-800">{{ score|floatformat:3 }}</span>
+    <span class="text-slate-400">cosine</span>
+  </div>
+  <div class="mt-1 h-2 w-full rounded-full bg-slate-200">
+    <div class="h-2 rounded-full bg-indigo-500" style="width: {{ score|bar_width }}%"></div>
+  </div>
+</div>

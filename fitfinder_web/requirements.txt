@@ -1,0 +1,9 @@
+# FitFinder web prototype (Python 3.11+; tested with 3.12)
+Django>=5.0,<6.0
+sentence-transformers>=3.0
+torch>=2.2
+numpy
+pandas
+datasets
+pypdf>=4.0
+tqdm

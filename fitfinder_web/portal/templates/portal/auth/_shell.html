@@ -1,0 +1,23 @@
+{% extends "portal/base.html" %}
+{% block body %}
+<div class="min-h-screen grid lg:grid-cols-2">
+  <aside class="relative hidden lg:flex flex-col justify-between p-12 overflow-hidden border-r" style="border-color:var(--line);background:var(--bg-2);--outline-fill:var(--bg-2)">
+    <canvas id="map" class="hero-map opacity-60" data-src="{% url 'map_data' %}" aria-hidden="true"></canvas>
+    <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg,rgba(20,18,16,.2),rgba(20,18,16,.92) 75%)"></div>
+    <a href="{% url 'landing' %}" class="relative">{% include "portal/partials/logo.html" %}</a>
+    <div class="relative">
+      {% block aside %}{% endblock %}
+      <hr class="dash my-8">
+      <div class="caption-ink"><span class="dot mr-2 align-middle"></span>Decision support only: a person makes the final hiring decision.</div>
+      <div class="mt-4">{% include "portal/partials/credit.html" %}</div>
+    </div>
+  </aside>
+  <main class="flex flex-col">
+    <div class="lg:hidden p-6"><a href="{% url 'landing' %}">{% include "portal/partials/logo.html" %}</a></div>
+    <div class="flex-1 flex items-center justify-center px-6 py-12">
+      <div class="w-full max-w-md">{% block form %}{% endblock %}</div>
+    </div>
+    <div class="lg:hidden px-6 pb-8">{% include "portal/partials/credit.html" %}</div>
+  </main>
+</div>
+{% endblock %}

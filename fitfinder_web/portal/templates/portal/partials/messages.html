@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-sm" aria-live="polite">
+  {% for m in messages %}
+    <div class="toast card px-4 py-3 text-sm flex items-start gap-3 shadow-2xl" style="background:var(--bg-3)">
+      <span class="dot mt-1.5 {% if m.tags == 'error' %}{% else %}dot-live{% endif %}" {% if m.tags == 'error' %}style="background:var(--miss)"{% endif %}></span>
+      <span class="ink">{{ m }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

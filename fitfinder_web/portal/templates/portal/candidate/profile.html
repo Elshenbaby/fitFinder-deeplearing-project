@@ -1,0 +1,21 @@
+{% extends "portal/app_base.html" %}
+{% load humanize %}
+{% block title %}My CV{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <div class="caption" data-reveal>My CV</div>
+    <h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Keep it current.</h1>
+    <p class="body-lg mt-6" data-reveal style="--d:.1s">Saving re-embeds your CV, so every fit score and recommendation updates straight away.</p>
+    <div class="mt-10 card p-6 space-y-4" data-reveal style="--d:.15s">
+      <div id="skills-live" aria-live="polite">{% include "portal/partials/skills_preview.html" %}</div>
+      <hr class="dash">
+      <div class="text-sm ink-3">Last embedded {{ cand.updated_at|naturaltime }} with <span class="mono ink-2">{{ cand.embedding_model }}</span>{% if cand.cv_file %} · <a class="link-u ink-2" href="{{ cand.cv_file.url }}" target="_blank">current PDF ↗</a>{% endif %}</div>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" data-busy="Saving and re-matching…" class="lg:col-span-7 space-y-6" novalidate>
+    {% include "portal/candidate/_cv_form.html" %}
+    <button class="btn btn-primary btn-lg" data-flip>Save and re-match</button>
+  </form>
+</div>
+{% endblock %}

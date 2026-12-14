@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="mt-6 flex items-center justify-between">
+  {% if page.has_previous %}<a class="btn btn-sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.previous_page_number }}" data-flip>Previous</a>{% else %}<span></span>{% endif %}
+  <span class="caption">page {{ page.number }} / {{ page.paginator.num_pages }} · {{ page.paginator.count }} rows</span>
+  {% if page.has_next %}<a class="btn btn-sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.next_page_number }}" data-flip>Next</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

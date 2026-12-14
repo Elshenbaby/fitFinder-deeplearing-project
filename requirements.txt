@@ -1,0 +1,35 @@
+# FitFinder: everything needed for the whole project (Python 3.11+, tested with 3.12)
+#   pip install -r requirements.txt
+# The web app also has its own, smaller list in fitfinder_web/requirements.txt.
+
+# --- Deep learning core (notebook, app.py, web app) ---
+torch>=2.2                      # CUDA on Colab, MPS on Apple Silicon, or CPU
+sentence-transformers>=3.0      # MiniLM model, SentenceTransformerTrainer, CosineSimilarityLoss
+transformers>=4.40
+accelerate>=0.26                # required by the sentence-transformers trainer
+datasets>=2.18                  # Hugging Face datasets (fit pairs + CV pool)
+huggingface_hub
+pyarrow                         # parquet / datasets backend
+
+# --- Data, evaluation and plots (notebook) ---
+numpy
+pandas
+scikit-learn                    # TF-IDF baseline, metrics, GroupShuffleSplit, t-SNE
+scipy                           # Spearman correlation
+matplotlib
+
+# --- Demo app (app.py and notebook section 10) ---
+gradio>=4.0
+
+# --- Web prototype (fitfinder_web/) ---
+Django>=5.0,<6.0
+pypdf>=4.0                      # read uploaded PDF CVs
+tqdm
+
+# --- Running the notebook locally (instead of Colab) ---
+jupyter
+ipykernel
+nbconvert
+
+# --- Browser end-to-end test (optional, fitfinder_web/e2e/run_e2e.py) ---
+# playwright>=1.40

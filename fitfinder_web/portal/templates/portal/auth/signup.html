@@ -1,0 +1,40 @@
+{% extends "portal/auth/_shell.html" %}
+{% block title %}Create an account{% endblock %}
+{% block aside %}
+  <div class="caption">Create an account</div>
+  <h1 class="display h-xl mt-6">One model.<br><span class="outline-text">Two sides.</span></h1>
+  <p class="body-lg mt-6 max-w-md">Recruiters rank the talent pool for every job they post. Candidates see every open job sorted by fit, and the skills to add.</p>
+{% endblock %}
+{% block form %}
+  <div class="caption">Get started</div>
+  <h2 class="display h-lg mt-4">Which side are you on?</h2>
+  <form method="post" class="mt-8 space-y-5" novalidate data-role="{{ role }}" id="signup-form">
+    {% csrf_token %}
+    <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Account type">
+      <label class="choice"><input type="radio" name="role" value="recruiter" {% if role == "recruiter" %}checked{% endif %}>
+        <span class="choice-card block"><span class="caption-ink">Recruiter</span><span class="block ink font-medium mt-2">I'm hiring</span><span class="block text-xs ink-3 mt-1">Post jobs, rank CVs</span></span></label>
+      <label class="choice"><input type="radio" name="role" value="candidate" {% if role == "candidate" %}checked{% endif %}>
+        <span class="choice-card block"><span class="caption-ink">Candidate</span><span class="block ink font-medium mt-2">I'm job hunting</span><span class="block text-xs ink-3 mt-1">Upload a CV, find jobs</span></span></label>
+    </div>
+    {% for e in form.role.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}
+    <label class="block"><span class="ff-label caption">Full name</span>{{ form.full_name }}{% for e in form.full_name.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <label class="block"><span class="ff-label caption"><span data-for="recruiter">Work email</span><span data-for="candidate">Email</span></span>{{ form.email }}{% for e in form.email.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <label class="block" data-for="recruiter" id="company-field"><span class="ff-label caption">Company you hire for</span>{{ form.company }}{% for e in form.company.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <label class="block"><span class="ff-label caption">Password</span>{{ form.password }}{% for e in form.password.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+    <p class="text-sm ink-3" data-for="recruiter">Next: post your first job. The talent pool is ranked for it the moment you publish.</p>
+    <p class="text-sm ink-3" data-for="candidate">Next: add your CV (PDF or pasted text) and see every open job sorted by fit. No company needed.</p>
+    <button type="submit" class="btn btn-primary btn-lg w-full" data-for="recruiter" data-flip>Start hiring</button>
+    <button type="submit" class="btn btn-primary btn-lg w-full" data-for="candidate" data-flip>Continue to my CV</button>
+  </form>
+  <p class="mt-6 text-sm ink-3">Already have an account? <a class="ink link-u" href="{% url 'login' %}">Sign in</a></p>
+  <script>
+    (function () {
+      var form = document.getElementById("signup-form");
+      form.addEventListener("change", function (e) {
+        if (e.target.name !== "role") return;
+        form.dataset.role = e.target.value;
+        if (e.target.value === "candidate") form.querySelector("[name=company]").value = "";
+      });
+    })();
+  </script>
+{% endblock %}

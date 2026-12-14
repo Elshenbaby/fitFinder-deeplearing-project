@@ -1,0 +1,27 @@
+{% load ff %}
+{% if error %}
+  <div class="card p-5 text-sm" style="color:var(--miss)">{{ error }}</div>
+{% else %}
+  <div class="card p-5 mb-4">
+    <div class="caption mb-3">Skills detected in your text ({{ query_skills|length }})</div>
+    {% include "portal/partials/chips.html" with skills=query_skills empty="none from the skills list" %}
+  </div>
+  <ol class="space-y-3">
+  {% for m in results %}
+    <li class="card card-hover p-5 grid grid-cols-12 gap-4 items-center" data-reveal style="--d:{{ forloop.counter0 }}0ms">
+      <div class="col-span-12 md:col-span-4 flex items-center gap-4">
+        <span class="mono ink-3 text-sm w-7">{{ m.rank|stringformat:"02d" }}</span>
+        {% include "portal/partials/ring.html" with score=m.score size=56 label=1 %}
+        <div class="min-w-0"><div class="ink font-medium truncate">{{ m.candidate.name }}</div><div class="text-xs ink-3">{{ m.candidate.category|humancat }}</div></div>
+      </div>
+      <div class="col-span-12 md:col-span-5 space-y-2">
+        {% include "portal/partials/chips.html" with skills=m.matched kind="ok" empty="no listed skills matched" %}
+        {% if m.missing %}{% include "portal/partials/chips.html" with skills=m.missing kind="miss" %}{% endif %}
+      </div>
+      <p class="col-span-12 md:col-span-3 text-xs ink-3 line-clamp-3">{{ m.candidate.preview }}</p>
+    </li>
+  {% empty %}
+    <li class="card p-8 body">No CVs found.</li>
+  {% endfor %}
+  </ol>
+{% endif %}

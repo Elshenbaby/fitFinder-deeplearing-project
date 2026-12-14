@@ -1,0 +1,93 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}For you{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-8 items-end">
+  <div class="lg:col-span-8">
+    <div class="caption" data-reveal>{% if cand.headline %}{{ cand.headline }}{% else %}{{ cand.category|humancat|default:"Your profile" }}{% endif %}</div>
+    <h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Hi {{ request.user.first_name|default:"there" }}.<br><span class="ink-3">Here's where you fit.</span></h1>
+  </div>
+  <div class="lg:col-span-4 flex flex-wrap gap-3 lg:justify-end" data-reveal style="--d:.1s">
+    <a class="btn" href="{% url 'c_profile' %}" data-flip>Update CV</a>
+    <a class="btn btn-primary" href="{% url 'c_jobs' %}" data-flip>All {{ n_open }} jobs</a>
+  </div>
+</div>
+
+{% if invites %}
+<div class="mt-10 card p-5 flex flex-wrap items-center gap-4" style="border-color:rgba(242,92,30,.45);background:var(--accent-soft)" data-reveal>
+  <span class="dot dot-live"></span>
+  <span class="ink">{{ invites|length }} recruiter{{ invites|length|pluralize }} added you to a shortlist:</span>
+  {% for a in invites|slice:":3" %}<a class="pill link-u" href="{% url 'c_job' a.job_id %}">{{ a.job.title|truncatechars:40 }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<section class="mt-12">
+  <div class="flex items-end justify-between gap-4">
+    <h2 class="h-md">Your best fits</h2>
+    <span class="caption">sorted by cosine similarity</span>
+  </div>
+  <hr class="dash mt-5">
+  <div class="mt-6 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+    {% for m in top %}
+      {% if m.job.pk in applied_ids %}
+        {% include "portal/candidate/_job_card.html" with job=m.job score=m.score have=m.have to_add=m.to_add applied=True delay=forloop.counter0 %}
+      {% else %}
+        {% include "portal/candidate/_job_card.html" with job=m.job score=m.score have=m.have to_add=m.to_add delay=forloop.counter0 %}
+      {% endif %}
+    {% empty %}
+      <div class="card p-10 body sm:col-span-2 xl:col-span-3" style="border-style:dashed">No open jobs yet.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="mt-14 grid lg:grid-cols-12 gap-8">
+  <section class="lg:col-span-7 card p-7" data-reveal>
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="caption">Skills to add</div>
+        <h2 class="h-md mt-3">What your best-fit jobs ask for</h2>
+        <p class="text-sm ink-3 mt-2">Number of your top {{ n_looked }} jobs that mention each skill your CV doesn't.</p>
+      </div>
+    </div>
+    {% if gaps %}
+      <div class="mt-6" role="list">
+        {% for skill, n in gaps %}
+          <div class="hbar" role="listitem" data-tip="{{ skill }}: asked for by {{ n }} of your top {{ n_looked }} jobs">
+            <span class="lbl">{{ skill }}</span>
+            <span class="track"><span class="fill" style="width:{{ n|pct_of:gaps_max }}%"></span></span>
+            <span class="val">{{ n }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <details class="mt-4"><summary class="caption">table view</summary>
+        <table class="ff mt-2"><thead><tr><th>Skill</th><th>Jobs asking</th></tr></thead><tbody>{% for skill, n in gaps %}<tr><td>{{ skill }}</td><td class="mono">{{ n }} / {{ n_looked }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+    {% else %}
+      <p class="body mt-6">Your CV already mentions every listed skill your top jobs ask for.</p>
+    {% endif %}
+  </section>
+
+  <section class="lg:col-span-5 space-y-5">
+    <div class="card p-7" data-reveal style="--d:.05s">
+      <div class="flex items-center justify-between"><div class="caption">Applications</div><a class="caption link-u" href="{% url 'c_applications' %}">all {{ n_apps }} →</a></div>
+      {% if apps %}
+        <ul class="mt-4">
+          {% for a in apps %}
+            <li class="py-3 border-b flex items-center justify-between gap-3" style="border-color:var(--line)">
+              <a class="text-sm ink link-u truncate" href="{% url 'c_job' a.job_id %}">{{ a.job.title }}</a>
+              <span class="status status-{{ a.status }}">{{ a.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="body mt-4">No applications yet. Open a job and apply with one click.</p>
+      {% endif %}
+    </div>
+    <div class="card p-7" data-reveal style="--d:.1s">
+      <div class="caption">Your CV, as the model sees it</div>
+      <div class="mt-4">{% include "portal/partials/chips.html" with skills=cand.skills empty="no skills from the list found" %}</div>
+      <div class="text-xs ink-3 mt-4">{{ cand.skills|length }} listed skills · embedded {{ cand.updated_at|naturaltime }}</div>
+    </div>
+  </section>
+</div>
+{% endblock %}

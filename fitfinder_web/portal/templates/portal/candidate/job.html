@@ -1,0 +1,49 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'c_jobs' %}" class="caption link-u">← all jobs</a>
+<div class="mt-8 grid lg:grid-cols-12 gap-10">
+  <article class="lg:col-span-7">
+    <div class="flex items-start gap-5">
+      <span class="logo-tile w-16 h-16 text-2xl">{{ job.company_initial }}</span>
+      <div class="min-w-0">
+        <div class="caption">{{ job.company|default:"Imported job" }}</div>
+        <h1 class="display h-lg mt-2">{{ job.title }}</h1>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-wrap gap-2">
+      {% if job.category %}<span class="pill">{{ job.category|humancat }}</span>{% endif %}
+      {% if job.location %}<span class="pill">{{ job.location }}</span>{% endif %}
+      {% if job.employment_type %}<span class="pill">{{ job.get_employment_type_display }}</span>{% endif %}
+      {% if job.seniority %}<span class="pill">{{ job.get_seniority_display }}</span>{% endif %}
+      {% if job|salary %}<span class="pill pill-accent">{{ job|salary }}</span>{% endif %}
+      <span class="pill">posted {{ job.created_at|naturaltime }}</span>
+    </div>
+    <hr class="dash my-8">
+    <div class="prose-cv" style="font-size:15.5px">{{ job.description }}</div>
+  </article>
+
+  <aside class="lg:col-span-5">
+    <div class="lg:sticky lg:top-24 space-y-5">
+      <div class="card p-7 glow">
+        <div class="flex items-center gap-6">
+          {% include "portal/partials/ring.html" with score=fit.score size=112 fs="22px" label=1 %}
+          <div>
+            <div class="caption">Your fit</div>
+            {% if rank %}<div class="h-md mt-2">#{{ rank }} <span class="ink-3">of {{ n_open }}</span></div><div class="text-sm ink-3 mt-1">open jobs for your CV</div>{% endif %}
+          </div>
+        </div>
+        <hr class="dash my-6">
+        <div class="caption mb-2">Skills you have ({{ fit.matched|length }})</div>
+        {% include "portal/partials/chips.html" with skills=fit.matched kind="ok" empty="none of this job's listed skills yet" %}
+        <div class="caption mt-5 mb-2">Skills to add ({{ fit.missing|length }})</div>
+        {% include "portal/partials/chips.html" with skills=fit.missing kind="miss" empty="nothing missing from the list" %}
+        <p class="text-xs ink-3 mt-5">The score is the cosine similarity between your CV's embedding and this job's. Skills explain it; adding them to your CV only helps if you really have them.</p>
+        <hr class="dash my-6">
+        {% if job.is_active or app %}{% include "portal/partials/apply_button.html" %}{% endif %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

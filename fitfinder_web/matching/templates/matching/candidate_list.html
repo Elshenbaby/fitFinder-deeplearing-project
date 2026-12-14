@@ -1,0 +1,57 @@
+{% extends "matching/base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold">Candidates</h1>
+    <p class="mt-1 text-sm text-slate-500">Upload a CV to see matching jobs, or browse the CV pool.</p>
+  </div>
+  <form method="get" class="flex flex-wrap gap-2">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, category or CV text" class="w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+    <select name="category" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <button class="rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-white">Search</button>
+  </form>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-1">
+    <form method="post" enctype="multipart/form-data" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+      {% csrf_token %}
+      <h2 class="font-semibold">Upload a CV</h2>
+      {% if form.non_field_errors %}<div class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+      {% for field in form %}
+        <label class="block text-sm">
+          <span class="font-medium text-slate-700">{{ field.label }}</span>
+          <div class="mt-1">{{ field }}</div>
+          {% for e in field.errors %}<span class="text-xs text-rose-700">{{ e }}</span>{% endfor %}
+        </label>
+      {% endfor %}
+      <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+      <button class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Save and find jobs</button>
+      <p class="text-xs text-slate-500">E-mails, phone numbers and URLs are removed before the CV is stored and embedded. PDFs need a text layer (scanned images can't be read).</p>
+    </form>
+  </section>
+
+  <section class="lg:col-span-2">
+    <div class="text-sm text-slate-500 mb-2">{{ page.paginator.count }} candidate{{ page.paginator.count|pluralize }}{% if q %} matching “{{ q }}”{% endif %}{% if category %} in {{ category }}{% endif %}</div>
+    <ul class="space-y-2">
+      {% for c in page %}
+        <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
+          <div class="flex flex-wrap items-baseline gap-2">
+            <a href="{{ c.get_absolute_url }}" class="font-medium text-indigo-700 hover:underline">{{ c.name }}</a>
+            {% if c.category %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ c.category }}</span>{% endif %}
+            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase text-slate-500">{{ c.source }}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-600">{{ c.preview }}</p>
+        </li>
+      {% empty %}
+        <li class="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">No candidates found. Upload a CV or run <code>python manage.py import_pool</code>.</li>
+      {% endfor %}
+    </ul>
+    {% include "matching/partials/pager.html" %}
+  </section>
+</div>
+{% endblock %}

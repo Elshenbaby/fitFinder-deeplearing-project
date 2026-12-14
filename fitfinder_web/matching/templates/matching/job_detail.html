@@ -1,0 +1,46 @@
+{% extends "matching/base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'job_list' %}" class="text-sm text-indigo-600 hover:underline">← All jobs</a>
+<div class="mt-2 grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-1">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-4">
+      <h1 class="text-xl font-semibold">{{ job.title }}</h1>
+      {% if job.company %}<div class="text-sm text-slate-500">{{ job.company }}</div>{% endif %}
+      <h2 class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">Skills in this job ({{ job.skills|length }})</h2>
+      <div class="mt-1">{% include "matching/partials/chips.html" with skills=job.skills empty="no skills from the list found" %}</div>
+      <details class="mt-4">
+        <summary class="cursor-pointer text-sm font-medium text-slate-600">Job description</summary>
+        <div class="mt-2 max-h-96 overflow-y-auto whitespace-pre-line text-xs text-slate-700">{{ job.description }}</div>
+      </details>
+    </div>
+  </section>
+
+  <section class="lg:col-span-2">
+    {% if warning %}<div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">{{ warning }}</div>{% endif %}
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 class="text-lg font-semibold">Ranked shortlist</h2>
+      <form id="filters" class="flex flex-wrap items-center gap-4 text-sm"
+            hx-get="{% url 'job_detail' job.pk %}" hx-target="#shortlist" hx-swap="outerHTML"
+            hx-trigger="change" hx-push-url="true" hx-indicator="#spin">
+        <label class="flex items-center gap-2">
+          <span class="text-slate-600">Top <output id="k-out" class="font-mono font-semibold">{{ k }}</output></span>
+          <input type="range" name="k" min="5" max="50" step="1" value="{{ k }}" class="accent-indigo-600"
+                 oninput="document.getElementById('k-out').value = this.value">
+        </label>
+        <label class="flex items-center gap-2">
+          <span class="text-slate-600">Category</span>
+          <select name="category" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm">
+            <option value="">All</option>
+            {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <noscript><button class="rounded-lg bg-slate-800 px-3 py-1 text-white">Apply</button></noscript>
+        <span id="spin" class="htmx-indicator text-xs text-slate-500">ranking...</span>
+      </form>
+    </div>
+    <p class="mt-1 mb-3 text-xs text-slate-500">Fit score = cosine similarity between the job and each CV embedding. Green chips: job skills found in the CV. Red chips: job skills not found.</p>
+    {% include "matching/partials/shortlist.html" %}
+  </section>
+</div>
+{% endblock %}

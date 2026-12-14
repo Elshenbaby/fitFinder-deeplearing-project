@@ -1,0 +1,7 @@
+{% load ff %}<div class="score-ring" style="width:{{ size|default:64 }}px;height:{{ size|default:64 }}px" title="Fit score: cosine similarity {{ score|score3 }}. The ring shows the score as a share of 1.0." role="img" aria-label="Fit score {{ score|score3 }}">
+  <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+    <circle class="track" cx="32" cy="32" r="26" fill="none" stroke-width="{{ stroke|default:3 }}"/>
+    <circle class="val" cx="32" cy="32" r="26" fill="none" stroke-width="{{ stroke|default:3 }}" stroke-dasharray="{% ring_circumference %}" stroke-dashoffset="{{ score|ring_offset }}"/>
+  </svg>
+  <div class="num"><span class="mono ink" style="font-size:{{ fs|default:'14px' }}">{{ score|score3 }}</span>{% if label %}<span class="caption" style="font-size:8px;margin-top:4px;letter-spacing:.16em">cosine</span>{% endif %}</div>
+</div>

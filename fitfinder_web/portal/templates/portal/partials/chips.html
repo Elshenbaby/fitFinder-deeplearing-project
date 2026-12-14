@@ -1,0 +1,1 @@
+{% if skills %}<div class="flex flex-wrap gap-1.5">{% for s in skills %}<span class="chip {% if kind == 'ok' %}chip-ok{% elif kind == 'miss' %}chip-miss{% endif %}">{{ s }}</span>{% endfor %}</div>{% else %}<span class="text-xs ink-3">{{ empty|default:"none" }}</span>{% endif %}

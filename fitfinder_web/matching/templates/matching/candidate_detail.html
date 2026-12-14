@@ -1,0 +1,40 @@
+{% extends "matching/base.html" %}
+{% block title %}{{ cand.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'candidate_list' %}" class="text-sm text-indigo-600 hover:underline">← All candidates</a>
+<div class="mt-2 grid gap-6 lg:grid-cols-5">
+  <section class="lg:col-span-2">
+    <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h1 class="text-xl font-semibold">{{ cand.name }}</h1>
+      <div class="mt-1 flex flex-wrap gap-2 text-sm text-slate-500">
+        {% if cand.category %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{ cand.category }}</span>{% endif %}
+        <span class="text-xs">source: {{ cand.source }}</span>
+        {% if cand.cv_file %}<a class="text-xs text-indigo-600 hover:underline" href="{{ cand.cv_file.url }}" target="_blank">original PDF</a>{% endif %}
+      </div>
+      <h2 class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">Skills found ({{ cand.skills|length }})</h2>
+      <div class="mt-1">{% include "matching/partials/chips.html" with skills=cand.skills empty="no skills from the list found" %}</div>
+      <h2 class="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">CV (cleaned)</h2>
+      <div class="mt-1 max-h-[32rem] overflow-y-auto whitespace-pre-line rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{{ cand.cv_text }}</div>
+    </div>
+  </section>
+
+  <section class="lg:col-span-3">
+    {% if warning %}<div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">{{ warning }}</div>{% endif %}
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 class="text-lg font-semibold">Top matching jobs</h2>
+      <form class="flex items-center gap-3 text-sm" hx-get="{% url 'candidate_detail' cand.pk %}" hx-target="#job-matches"
+            hx-swap="outerHTML" hx-trigger="change" hx-push-url="true" hx-indicator="#spin">
+        <label class="flex items-center gap-2">
+          <span class="text-slate-600">Top <output id="k-out" class="font-mono font-semibold">{{ k }}</output></span>
+          <input type="range" name="k" min="5" max="50" step="1" value="{{ k }}" class="accent-indigo-600"
+                 oninput="document.getElementById('k-out').value = this.value">
+        </label>
+        <noscript><button class="rounded-lg bg-slate-800 px-3 py-1 text-white">Apply</button></noscript>
+        <span id="spin" class="htmx-indicator text-xs text-slate-500">ranking...</span>
+      </form>
+    </div>
+    <p class="mt-1 mb-3 text-xs text-slate-500">Fit score = cosine similarity between this CV and each job. “Skills to add” are skills the job asks for that this CV doesn't mention.</p>
+    {% include "matching/partials/job_matches.html" %}
+  </section>
+</div>
+{% endblock %}

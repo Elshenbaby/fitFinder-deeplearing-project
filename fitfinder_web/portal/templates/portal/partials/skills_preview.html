@@ -1,0 +1,11 @@
+<div class="flex items-center justify-between mb-2">
+  <span class="caption">Skills the model's skill list detects</span>
+  <span class="caption mono">{{ skills|length }}</span>
+</div>
+{% if skills %}
+  {% include "portal/partials/chips.html" with skills=skills %}
+{% elif has_text %}
+  <p class="text-sm ink-3">No skills from the list yet. That's fine: the fit score reads the whole text, not just these skills.</p>
+{% else %}
+  <p class="text-sm ink-3">Start typing: skills appear here live.</p>
+{% endif %}

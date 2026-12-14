@@ -1,0 +1,32 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}All jobs{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-6">
+  <div><div class="caption">Admin</div><h1 class="display h-lg mt-3">All jobs</h1></div>
+  <form class="flex flex-wrap gap-2" method="get">
+    <input type="search" name="q" value="{{ q }}" class="ff-input" style="width:260px" placeholder="Title, company, category">
+    <select name="state" class="ff-input" style="width:auto" onchange="this.form.submit()"><option value="">Open + closed</option><option value="open" {% if state == "open" %}selected{% endif %}>Open</option><option value="closed" {% if state == "closed" %}selected{% endif %}>Closed</option></select>
+  </form>
+</div>
+<div class="mt-8 card overflow-x-auto scroll-thin">
+  <table class="ff">
+    <thead><tr><th>Job</th><th>Category</th><th>Owner</th><th>Source</th><th>Pipeline</th><th>Posted</th><th>State</th><th></th></tr></thead>
+    <tbody>
+      {% for j in page %}
+        <tr>
+          <td><span class="flex items-center gap-3"><span class="logo-tile w-8 h-8 text-sm" style="border-radius:9px">{{ j.company_initial }}</span><span class="min-w-0"><span class="ink block truncate max-w-[340px]">{{ j.title }}</span><span class="text-xs ink-3">{{ j.company|default:"–" }}</span></span></span></td>
+          <td class="text-xs">{{ j.category|humancat|default:"–" }}</td>
+          <td class="text-xs">{{ j.owner.get_full_name|default:"–" }}</td>
+          <td><span class="pill" style="height:22px;font-size:10px">{{ j.source }}</span></td>
+          <td class="mono">{{ j.n_apps }}</td>
+          <td class="text-xs">{{ j.created_at|naturaltime }}</td>
+          <td>{% if j.is_active %}<span class="status status-offer">open</span>{% else %}<span class="status status-rejected">closed</span>{% endif %}</td>
+          <td class="text-right"><form method="post" action="{% url 'ops_job_toggle' j.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm" data-flip>{% if j.is_active %}Close{% else %}Reopen{% endif %}</button></form></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "portal/ops/_pager.html" %}
+{% endblock %}

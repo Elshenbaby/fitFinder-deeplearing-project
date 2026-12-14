@@ -1,0 +1,20 @@
+{% load ff %}
+<a href="{% url 'c_job' job.pk %}" class="card card-hover glow p-6 flex flex-col h-full" data-reveal style="--d:{{ delay|default:0 }}00ms">
+  <div class="flex items-start justify-between gap-4">
+    <span class="logo-tile w-12 h-12 text-lg">{{ job.company_initial }}</span>
+    {% include "portal/partials/ring.html" with score=score size=62 label=1 %}
+  </div>
+  <div class="mt-6 caption">{{ job.company|default:"Imported job" }}</div>
+  <h3 class="h-sm mt-2 line-clamp-2">{{ job.title }}</h3>
+  <div class="mt-3 flex flex-wrap gap-1.5">
+    {% if job.location %}<span class="pill" style="height:24px;font-size:10px">{{ job.location }}</span>{% endif %}
+    {% if job.employment_type %}<span class="pill" style="height:24px;font-size:10px">{{ job.get_employment_type_display }}</span>{% endif %}
+    {% if job|salary %}<span class="pill" style="height:24px;font-size:10px">{{ job|salary }}</span>{% endif %}
+  </div>
+  <hr class="dash my-5">
+  <div class="mt-auto space-y-2">
+    <div class="flex items-center justify-between text-xs"><span class="ink-3">Skills you have</span><span class="mono ink">{{ have|length }}</span></div>
+    <div class="flex items-center justify-between text-xs"><span class="ink-3">Skills to add</span><span class="mono" style="color:var(--miss)">{{ to_add|length }}</span></div>
+    {% if applied %}<div class="pt-2"><span class="status status-applied">In your applications</span></div>{% endif %}
+  </div>
+</a>

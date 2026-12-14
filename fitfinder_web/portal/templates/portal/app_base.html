@@ -1,0 +1,72 @@
+{% extends "portal/base.html" %}
+{% load ff %}
+{% block body %}
+{% with url=request.resolver_match.url_name %}
+<header class="topbar">
+  <div class="container-ff h-16 flex items-center gap-8">
+    <a href="{{ ff_home }}" aria-label="FitFinder home">{% include "portal/partials/logo.html" %}</a>
+    <nav class="hidden md:flex items-center gap-7" aria-label="Main">
+      {% if ff_role == "recruiter" %}
+        <a class="navlink {% if url == 'r_dashboard' or url == 'r_job' or url == 'r_candidate' or url == 'r_job_edit' %}is-active{% endif %}" href="{% url 'r_dashboard' %}">Dashboard</a>
+        <a class="navlink {% if url == 'r_job_new' %}is-active{% endif %}" href="{% url 'r_job_new' %}">Post a job</a>
+        <a class="navlink {% if url == 'r_search' %}is-active{% endif %}" href="{% url 'r_search' %}">Talent search</a>
+      {% elif ff_role == "candidate" %}
+        <a class="navlink {% if url == 'c_dashboard' %}is-active{% endif %}" href="{% url 'c_dashboard' %}">For you</a>
+        <a class="navlink {% if url == 'c_jobs' or url == 'c_job' %}is-active{% endif %}" href="{% url 'c_jobs' %}">Jobs</a>
+        <a class="navlink {% if url == 'c_applications' %}is-active{% endif %}" href="{% url 'c_applications' %}">Applications</a>
+        <a class="navlink {% if url == 'c_profile' or url == 'c_onboarding' %}is-active{% endif %}" href="{% url 'c_profile' %}">My CV</a>
+      {% elif ff_role == "admin" %}
+        <a class="navlink {% if url == 'ops_dashboard' %}is-active{% endif %}" href="{% url 'ops_dashboard' %}">Overview</a>
+        <a class="navlink {% if url == 'ops_users' %}is-active{% endif %}" href="{% url 'ops_users' %}">Users</a>
+        <a class="navlink {% if url == 'ops_jobs' %}is-active{% endif %}" href="{% url 'ops_jobs' %}">Jobs</a>
+        <a class="navlink {% if url == 'ops_candidates' or url == 'ops_candidate' %}is-active{% endif %}" href="{% url 'ops_candidates' %}">CVs</a>
+        <a class="navlink" href="{% url 'admin:index' %}">Django admin ↗</a>
+      {% endif %}
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <span class="pill hidden sm:inline-flex {% if ff_role == 'admin' %}pill-accent{% endif %}">{{ ff_role|default:"guest" }}</span>
+      <details class="relative">
+        <summary class="flex items-center gap-2.5" aria-label="Account menu">
+          <span class="avatar w-9 h-9">{{ request.user|initials }}</span>
+        </summary>
+        <div class="absolute right-0 mt-3 w-64 card p-2 shadow-2xl z-50" style="background:var(--bg-3)">
+          <div class="px-3 py-2.5">
+            <div class="ink text-sm font-medium">{{ request.user.get_full_name|default:request.user.username }}</div>
+            <div class="ink-3 text-xs mono mt-0.5 truncate">{{ request.user.email }}</div>
+          </div>
+          <hr class="dash my-1">
+          {% if ff_role == "candidate" %}<a class="block px-3 py-2 rounded-lg text-sm ink-2 hover:bg-white/5" href="{% url 'c_profile' %}">My CV</a>{% endif %}
+          {% if ff_role == "recruiter" %}<a class="block px-3 py-2 rounded-lg text-sm ink-2 hover:bg-white/5" href="{% url 'r_job_new' %}">Post a job</a>{% endif %}
+          <a class="block px-3 py-2 rounded-lg text-sm ink-2 hover:bg-white/5" href="{% url 'landing' %}">FitFinder home</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button class="w-full text-left px-3 py-2 rounded-lg text-sm ink-2 hover:bg-white/5">Sign out</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
+  {# mobile nav #}
+  <nav class="md:hidden container-ff flex gap-5 overflow-x-auto pb-3 scroll-thin" aria-label="Main (mobile)">
+    {% if ff_role == "recruiter" %}
+      <a class="navlink" href="{% url 'r_dashboard' %}">Dashboard</a><a class="navlink" href="{% url 'r_job_new' %}">Post a job</a><a class="navlink" href="{% url 'r_search' %}">Search</a>
+    {% elif ff_role == "candidate" %}
+      <a class="navlink" href="{% url 'c_dashboard' %}">For you</a><a class="navlink" href="{% url 'c_jobs' %}">Jobs</a><a class="navlink" href="{% url 'c_applications' %}">Applications</a><a class="navlink" href="{% url 'c_profile' %}">My CV</a>
+    {% elif ff_role == "admin" %}
+      <a class="navlink" href="{% url 'ops_dashboard' %}">Overview</a><a class="navlink" href="{% url 'ops_users' %}">Users</a><a class="navlink" href="{% url 'ops_jobs' %}">Jobs</a><a class="navlink" href="{% url 'ops_candidates' %}">CVs</a>
+    {% endif %}
+  </nav>
+</header>
+{% endwith %}
+
+<main class="container-ff py-10 md:py-14 min-h-[70vh]">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t" style="border-color:var(--line)">
+  <div class="container-ff py-6 flex flex-wrap items-center justify-between gap-3">
+    <span class="caption-ink"><span class="dot mr-2 align-middle"></span>Decision support only: a person makes the final hiring decision.</span>
+    <span class="caption">{{ ff_model.label }}{% if ff_model.device %} · {{ ff_model.device }}{% endif %} · fit score = cosine similarity</span>
+  </div>
+  <div class="container-ff pb-6">{% include "portal/partials/credit.html" %}</div>
+</footer>
+{% endblock %}

@@ -1,0 +1,326 @@
+{% extends "portal/base.html" %}
+{% load ff humanize %}
+{% block title %}Hire by meaning{% endblock %}
+{% block body %}
+
+{# ------------------------------------------------------------------ nav #}
+<header class="topbar">
+  <div class="container-ff h-16 flex items-center gap-8">
+    <a href="{% url 'landing' %}" aria-label="FitFinder home">{% include "portal/partials/logo.html" %}</a>
+    <nav class="hidden lg:flex items-center gap-7" aria-label="Sections">
+      <a class="navlink" href="#problem">Why</a>
+      <a class="navlink" href="#how">How it works</a>
+      <a class="navlink" href="#sides">Two sides</a>
+      <a class="navlink" href="#try">Try it</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      {% if user.is_authenticated %}
+        <a class="btn btn-sm btn-cream" href="{{ ff_home }}" data-flip>Open my dashboard</a>
+      {% else %}
+        <a class="btn btn-sm hidden sm:inline-flex" href="{% url 'login' %}" data-flip>Sign in</a>
+        <a class="btn btn-sm btn-primary" href="{% url 'signup' %}" data-flip>Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+{# ------------------------------------------------------------------ hero #}
+<section class="relative overflow-hidden" style="min-height:calc(100vh - 64px)">
+  <canvas id="map" class="hero-map" data-src="{% url 'map_data' %}" aria-label="Map of CV embeddings"></canvas>
+  <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(90deg,var(--bg) 0%,rgba(12,11,10,.88) 34%,rgba(12,11,10,.1) 70%,rgba(12,11,10,.55) 100%)"></div>
+  <div class="absolute inset-x-0 bottom-0 h-40 pointer-events-none" style="background:linear-gradient(0deg,var(--bg),transparent)"></div>
+
+  <div class="container-ff relative pt-14 md:pt-20 pb-16 flex flex-col" style="min-height:calc(100vh - 64px)">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2" data-reveal>
+      <span class="caption-ink flex items-center gap-2"><span class="dot dot-live"></span>{{ n_cvs|intcomma }} CVs indexed · {{ n_jobs|intcomma }} open jobs</span>
+      <span class="caption hidden sm:inline">For the people who hire. For the people who apply.</span>
+    </div>
+
+    <h1 class="display h-hero mt-8 md:mt-10">
+      <span class="split-line"><span>Hire by</span></span>
+      <span class="split-line"><span style="--d:.08s">meaning,</span></span>
+      <span class="split-line"><span class="outline-text" style="--d:.16s">not keywords.</span></span>
+    </h1>
+
+    <div class="mt-10 grid md:grid-cols-12 gap-8 items-end">
+      <p class="body-lg md:col-span-5 max-w-xl" data-reveal style="--d:.25s">
+        FitFinder reads every CV and job description with a sentence-transformer, turns each into 384 numbers,
+        and ranks them by how closely they point the same way. Recruiters get a shortlist in milliseconds.
+        Candidates see where they fit, and which skills to add next.
+      </p>
+      <div class="md:col-span-7 flex flex-wrap gap-3 md:justify-end" data-reveal style="--d:.35s">
+        <a class="btn btn-lg btn-primary" href="{% url 'signup' %}?as=recruiter" data-flip>I'm hiring</a>
+        <a class="btn btn-lg" href="{% url 'signup' %}?as=candidate" data-flip>I'm looking for a job</a>
+      </div>
+    </div>
+
+    <div class="mt-auto pt-14 grid md:grid-cols-12 gap-6 items-end">
+      <div class="md:col-span-4 card p-5 glow" data-reveal style="--d:.45s;background:rgba(20,18,16,.75);backdrop-filter:blur(8px)">
+        <div class="caption">Powered by</div>
+        <div class="h-sm mt-2">{% if engine.is_finetuned %}A MiniLM fine-tuned on labelled CV–job pairs{% else %}all-MiniLM-L6-v2, a pretrained sentence-transformer{% endif %}</div>
+        <hr class="dash my-4">
+        <div class="text-sm ink-2">The most honest fit score we could think of: <span class="ink">a cosine similarity</span>. Nothing renamed, nothing inflated.</div>
+      </div>
+      <div class="md:col-span-8 md:text-right" data-reveal style="--d:.55s">
+        <div id="map-legend" class="flex flex-wrap gap-2 md:justify-end"></div>
+        <div id="map-label" class="caption mt-3">Each dot is a real CV from the pool. Hover a category.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ marquee #}
+<div class="border-y overflow-hidden py-5" style="border-color:var(--line)" aria-hidden="true">
+  <div class="marquee">
+    {% for i in "12" %}
+      <span class="h-md ink-3">Accountant</span><span class="h-md accent">✳</span><span class="h-md ink-3">Engineering</span><span class="h-md accent">✳</span>
+      <span class="h-md ink-3">Information Technology</span><span class="h-md accent">✳</span><span class="h-md ink-3">Healthcare</span><span class="h-md accent">✳</span>
+      <span class="h-md ink-3">Finance</span><span class="h-md accent">✳</span><span class="h-md ink-3">Design</span><span class="h-md accent">✳</span>
+      <span class="h-md ink-3">Teaching</span><span class="h-md accent">✳</span><span class="h-md ink-3">Human Resources</span><span class="h-md accent">✳</span>
+      <span class="h-md ink-3">Aviation</span><span class="h-md accent">✳</span><span class="h-md ink-3">Sales</span><span class="h-md accent">✳</span>
+    {% endfor %}
+  </div>
+</div>
+
+{# ------------------------------------------------------------------ problem #}
+<section id="problem" class="container-ff py-24 md:py-36">
+  <div class="grid lg:grid-cols-12 gap-12">
+    <div class="lg:col-span-5">
+      <div class="caption" data-reveal>01 — The problem</div>
+      <h2 class="display h-lg mt-6" data-reveal style="--d:.1s">Keyword filters count words. People don't write the same words.</h2>
+      <p class="body-lg mt-8" data-reveal style="--d:.2s">A classic applicant-tracking filter ranks a CV by the words it shares with the job. It misses the developer who wrote “REST services in Django” for a “backend Python” role, and it rewards whoever pasted the job's buzzwords.</p>
+    </div>
+    <div class="lg:col-span-7 lg:pl-10">
+      {% if demo %}
+      <div class="grid sm:grid-cols-2 gap-4" data-reveal style="--d:.15s">
+        <div class="card p-6">
+          <div class="caption">The job says</div>
+          <p class="h-sm mt-4 font-medium">“{{ demo.job }}”</p>
+        </div>
+        <div class="card p-6">
+          <div class="caption">The CV says</div>
+          <p class="h-sm mt-4 font-medium">“{{ demo.cv }}”</p>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 mt-4" data-reveal style="--d:.3s">
+        <div class="card p-6">
+          <div class="caption">Keyword overlap</div>
+          <div class="display h-xl mt-4 ink-3">{{ demo.shared|length }}</div>
+          <div class="text-sm ink-3 mt-3">shared words{% if demo.shared %}: {{ demo.shared|join:", " }}{% endif %}</div>
+        </div>
+        <div class="card p-6 glow" style="border-color:rgba(242,92,30,.45)">
+          <div class="caption">FitFinder fit score</div>
+          <div class="display h-xl mt-4 accent">{{ demo.score|score3 }}</div>
+          <div class="text-sm ink-2 mt-3">cosine similarity, computed live by the loaded model when this page loaded</div>
+        </div>
+      </div>
+      {% else %}
+        <div class="card p-8 body">The live example appears once the model is loaded.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<hr class="dash">
+
+{# ------------------------------------------------------------------ how #}
+<section id="how" class="container-ff py-24 md:py-36">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <div class="caption" data-reveal>02 — How it works</div>
+      <h2 class="display h-xl mt-6" data-reveal style="--d:.1s">Four steps.<br><span class="ink-3">One matrix product.</span></h2>
+    </div>
+    <p class="body max-w-sm" data-reveal style="--d:.2s">Every CV is embedded once, offline. A search embeds only the new text, then compares it with every stored vector at once.</p>
+  </div>
+  <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="card p-6 card-hover glow" data-reveal>
+      <div class="step-num">01</div>
+      <div class="h-sm mt-6">Clean</div>
+      <p class="body mt-3">E-mails, phone numbers and URLs are removed; glued words from scraped PDFs are split apart.</p>
+    </div>
+    <div class="card p-6 card-hover glow" data-reveal style="--d:.08s">
+      <div class="step-num">02</div>
+      <div class="h-sm mt-6">Chunk</div>
+      <p class="body mt-3">The model reads 256 tokens at a time, so long CVs are cut into 180-word chunks (up to 8).</p>
+    </div>
+    <div class="card p-6 card-hover glow" data-reveal style="--d:.16s">
+      <div class="step-num">03</div>
+      <div class="h-sm mt-6">Embed</div>
+      <p class="body mt-3">Each chunk becomes 384 numbers; the chunk vectors are averaged and normalised to length 1.</p>
+    </div>
+    <div class="card p-6 card-hover glow" data-reveal style="--d:.24s">
+      <div class="step-num">04</div>
+      <div class="h-sm mt-6">Rank</div>
+      <p class="body mt-3">The fit score is the cosine similarity. For every CV in the pool, that's one matrix product.</p>
+    </div>
+  </div>
+  <div class="mt-16 card p-8 md:p-12 flex flex-col lg:flex-row lg:items-center gap-8 justify-between" data-reveal>
+    <div class="eq">fit(job, cv) = <span class="accent">ê</span><sub class="text-[.5em]">job</sub> · <span class="accent">ê</span><sub class="text-[.5em]">cv</sub></div>
+    <div class="dash-v hidden lg:block self-stretch"></div>
+    <p class="body max-w-md">Both vectors have length 1, so the dot product <span class="ink">is</span> the cosine of the angle between them: 1 means the same direction, 0 means unrelated. Skills shown next to each match come from a fixed list of {{ n_skills }} skills and explain the score; they never change it.</p>
+  </div>
+</section>
+
+<hr class="dash">
+
+{# ------------------------------------------------------------------ two sides #}
+<section id="sides" class="container-ff py-24 md:py-36">
+  <div class="caption" data-reveal>03 — Two sides, one model</div>
+  <h2 class="display h-xl mt-6 max-w-5xl" data-reveal style="--d:.1s">The same vectors answer two questions.</h2>
+  <div class="mt-16 grid lg:grid-cols-2 gap-5">
+    <div class="card p-8 md:p-10 glow flex flex-col" data-reveal>
+      <div class="flex items-center justify-between"><span class="pill pill-accent">Recruiter</span><span class="caption">job → CVs</span></div>
+      <h3 class="display h-lg mt-10">Who fits<br>this job?</h3>
+      <ul class="mt-10 space-y-0">
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">01</span><span class="ink-2">Post a job: the whole talent pool is ranked before the page loads.</span></li>
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">02</span><span class="ink-2">See matched and missing skills next to every score, and why.</span></li>
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">03</span><span class="ink-2">Move people through a pipeline: shortlist, interview, offer.</span></li>
+        <li class="py-4 border-y border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">04</span><span class="ink-2">Search the pool with any text, without saving anything.</span></li>
+      </ul>
+      <div class="mt-10 pt-2 flex flex-wrap gap-3 mt-auto">
+        <a class="btn btn-primary" href="{% url 'signup' %}?as=recruiter" data-flip>Start hiring</a>
+        {% if demo_ready %}<form method="post" action="{% url 'demo_login' 'recruiter' %}">{% csrf_token %}<button class="btn" data-flip>Try the recruiter demo</button></form>{% endif %}
+      </div>
+    </div>
+    <div class="card p-8 md:p-10 glow flex flex-col" data-reveal style="--d:.1s">
+      <div class="flex items-center justify-between"><span class="pill">Candidate</span><span class="caption">CV → jobs</span></div>
+      <h3 class="display h-lg mt-10">Where do<br>I fit?</h3>
+      <ul class="mt-10">
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">01</span><span class="ink-2">Upload a PDF or paste your CV: it's cleaned and embedded once.</span></li>
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">02</span><span class="ink-2">Every open job, sorted by how well it fits you.</span></li>
+        <li class="py-4 border-t border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">03</span><span class="ink-2">“Skills to add”: what your best-fit jobs ask for that your CV doesn't mention.</span></li>
+        <li class="py-4 border-y border-dashed flex gap-4" style="border-color:var(--line-2)"><span class="mono accent text-sm">04</span><span class="ink-2">Apply in one click and follow every status change.</span></li>
+      </ul>
+      <div class="mt-10 pt-2 flex flex-wrap gap-3 mt-auto">
+        <a class="btn btn-cream" href="{% url 'signup' %}?as=candidate" data-flip>Find my jobs</a>
+        {% if demo_ready %}<form method="post" action="{% url 'demo_login' 'candidate' %}">{% csrf_token %}<button class="btn" data-flip>Try the candidate demo</button></form>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="dash">
+
+{# ------------------------------------------------------------------ try it #}
+<section id="try" class="container-ff py-24 md:py-36">
+  <div class="grid lg:grid-cols-12 gap-10">
+    <div class="lg:col-span-5">
+      <div class="caption" data-reveal>04 — Try it live</div>
+      <h2 class="display h-lg mt-6" data-reveal style="--d:.1s">Paste anything. Watch it rank.</h2>
+      <p class="body-lg mt-6" data-reveal style="--d:.2s">Nothing you paste is saved. Your text is embedded once and compared with every stored vector.</p>
+      <form class="mt-10 space-y-4" hx-post="{% url 'try_it' %}" hx-target="#try-results" hx-indicator="#try-spin" data-reveal style="--d:.25s">
+        <div class="flex gap-2">
+          <label class="choice flex-1"><input type="radio" name="mode" value="candidates" checked><span class="choice-card block text-sm py-3 px-4"><span class="ink font-medium">Find CVs</span> <span class="ink-3">for a job</span></span></label>
+          <label class="choice flex-1"><input type="radio" name="mode" value="jobs"><span class="choice-card block text-sm py-3 px-4"><span class="ink font-medium">Find jobs</span> <span class="ink-3">for a CV</span></span></label>
+        </div>
+        <textarea name="text" class="ff-input" rows="7" required minlength="30" placeholder="e.g. Accountant with GAAP, reconciliations, month-end close and SAP experience.">Accountant with GAAP, reconciliations, month-end close, accounts payable, SAP and Excel.</textarea>
+        <div class="flex items-center gap-4">
+          <button class="btn btn-primary btn-lg" data-flip>Rank now</button>
+          <span id="try-spin" class="htmx-indicator flex items-center gap-2 caption"><span class="spinner"></span>embedding</span>
+        </div>
+      </form>
+    </div>
+    <div class="lg:col-span-7" id="try-results">
+      <div class="card h-full min-h-[320px] p-8 flex flex-col justify-between" style="border-style:dashed">
+        <div class="caption">Results</div>
+        <div>
+          <div class="display h-lg ink-3">Top 5 appear here.</div>
+          <p class="body mt-4 max-w-md">On the public demo, CVs show only their category and matched skills. Signed-in recruiters see the full CV.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ numbers #}
+<section class="border-y" style="border-color:var(--line)">
+  <div class="container-ff grid grid-cols-2 lg:grid-cols-6">
+    {% with cls="py-10 px-1 lg:px-6 border-dashed" %}
+    <div class="{{ cls }}" data-reveal><div class="display h-lg mono" data-count="{{ n_cvs }}">{{ n_cvs }}</div><div class="caption mt-3">CVs in the pool</div></div>
+    <div class="{{ cls }} lg:border-l" style="border-color:var(--line-2)" data-reveal><div class="display h-lg mono" data-count="{{ n_jobs }}">{{ n_jobs }}</div><div class="caption mt-3">Open jobs</div></div>
+    <div class="{{ cls }} lg:border-l" style="border-color:var(--line-2)" data-reveal><div class="display h-lg mono" data-count="{{ n_categories }}">{{ n_categories }}</div><div class="caption mt-3">Job categories</div></div>
+    <div class="{{ cls }} lg:border-l" style="border-color:var(--line-2)" data-reveal><div class="display h-lg mono">384</div><div class="caption mt-3">Numbers per text</div></div>
+    <div class="{{ cls }} lg:border-l" style="border-color:var(--line-2)" data-reveal><div class="display h-lg mono">1,440</div><div class="caption mt-3">Words read per CV</div></div>
+    <div class="{{ cls }} lg:border-l" style="border-color:var(--line-2)" data-reveal><div class="display h-lg mono" data-count="{{ n_skills }}">{{ n_skills }}</div><div class="caption mt-3">Skills explained</div></div>
+    {% endwith %}
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ principles #}
+<section class="container-ff py-24 md:py-36">
+  <div class="caption" data-reveal>05 — Principles</div>
+  <div class="mt-12 grid md:grid-cols-3 gap-10">
+    <div data-reveal>
+      <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--accent-soft)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffedd6" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg></div>
+      <div class="caption-ink mt-6">A person decides</div>
+      <hr class="dash my-5">
+      <h3 class="h-md">Decision support, not a decision.</h3>
+      <p class="body mt-4">FitFinder orders and explains. It never rejects anyone on its own: a recruiter makes every call.</p>
+    </div>
+    <div data-reveal style="--d:.1s">
+      <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--accent-soft)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffedd6" stroke-width="1.5"><path d="M4 18 18 4M7 4h11v11"/></svg></div>
+      <div class="caption-ink mt-6">Honest numbers</div>
+      <hr class="dash my-5">
+      <h3 class="h-md">No invented percentages.</h3>
+      <p class="body mt-4">The score is the cosine similarity the model computes, shown with three decimals. No labels like “95% match”.</p>
+    </div>
+    <div data-reveal style="--d:.2s">
+      <div class="w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--accent-soft)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffedd6" stroke-width="1.5"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <div class="caption-ink mt-6">Private by default</div>
+      <hr class="dash my-5">
+      <h3 class="h-md">Contact details stripped.</h3>
+      <p class="body mt-4">E-mails, phone numbers and links are removed before a CV is stored or embedded. The model runs locally.</p>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ demo CTA #}
+<section class="container-ff pb-24">
+  <div class="card p-8 md:p-14 relative overflow-hidden glow" data-reveal>
+    <div class="grid lg:grid-cols-12 gap-10 items-end">
+      <div class="lg:col-span-7">
+        <div class="caption">Ready when you are</div>
+        <h2 class="display h-xl mt-6">Pick a side.</h2>
+      </div>
+      <div class="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
+        {% if demo_ready %}
+          <form method="post" action="{% url 'demo_login' 'recruiter' %}">{% csrf_token %}<button class="btn btn-lg btn-primary" data-flip>Demo as recruiter</button></form>
+          <form method="post" action="{% url 'demo_login' 'candidate' %}">{% csrf_token %}<button class="btn btn-lg" data-flip>Demo as candidate</button></form>
+        {% else %}
+          <a class="btn btn-lg btn-primary" href="{% url 'signup' %}" data-flip>Create an account</a>
+          <a class="btn btn-lg" href="{% url 'login' %}" data-flip>Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ footer #}
+<footer class="border-t overflow-hidden" style="border-color:var(--line)">
+  <div class="container-ff pt-16">
+    <div class="grid md:grid-cols-12 gap-8">
+      <div class="md:col-span-6">
+        <h2 class="h-md max-w-md">Built to show that matching people to work is a meaning problem.</h2>
+      </div>
+      <div class="md:col-span-3 space-y-2">
+        <div class="caption mb-3">Product</div>
+        <a class="block ink-2 link-u w-fit" href="{% url 'signup' %}?as=recruiter">For recruiters</a>
+        <a class="block ink-2 link-u w-fit" href="{% url 'signup' %}?as=candidate">For candidates</a>
+        <a class="block ink-2 link-u w-fit" href="#try">Live demo</a>
+      </div>
+      <div class="md:col-span-3 space-y-2">
+        <div class="caption mb-3">Account</div>
+        <a class="block ink-2 link-u w-fit" href="{% url 'login' %}">Sign in</a>
+        <a class="block ink-2 link-u w-fit" href="{% url 'signup' %}">Create an account</a>
+      </div>
+    </div>
+    <hr class="dash mt-14">
+    <div class="py-6 flex flex-wrap justify-between gap-4">
+      <span class="caption-ink"><span class="dot mr-2 align-middle"></span>Decision support only: a person makes the final hiring decision.</span>
+      <span class="caption">{{ ff_model.label }}{% if engine %} · {{ engine.device }}{% endif %} · a deep learning course project</span>
+    </div>
+    <div class="pb-8">{% include "portal/partials/credit.html" %}</div>
+    <div class="footer-mark -mb-[0.12em] select-none" aria-hidden="true">FitFinder</div>
+  </div>
+</footer>
+{% endblock %}

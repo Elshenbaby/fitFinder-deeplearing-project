@@ -1,0 +1,11 @@
+{% if page.has_other_pages %}
+<nav class="mt-4 flex items-center justify-between text-sm">
+  {% if page.has_previous %}
+    <a class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.previous_page_number }}">← Previous</a>
+  {% else %}<span></span>{% endif %}
+  <span class="text-slate-500">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if category %}category={{ category|urlencode }}&{% endif %}page={{ page.next_page_number }}">Next →</a>
+  {% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

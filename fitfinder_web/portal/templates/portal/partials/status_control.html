@@ -1,0 +1,7 @@
+<form id="status-control" class="flex items-center gap-3" hx-post="{% url 'r_set_status' app.pk %}" hx-trigger="change" hx-target="#status-control" hx-swap="outerHTML">
+  <input type="hidden" name="from" value="candidate">
+  <select name="status" class="ff-input" style="width:auto;padding-top:9px;padding-bottom:9px" aria-label="Pipeline status">
+    {% for key, label in app.STATUS %}<option value="{{ key }}" {% if key == app.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if saved %}<span class="caption toast" style="animation-duration:2.5s">saved</span>{% endif %}
+</form>

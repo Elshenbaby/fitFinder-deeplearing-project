@@ -1,0 +1,89 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}Recruiter dashboard{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-6">
+  <div>
+    <div class="caption" data-reveal>{{ request.user.profile.company|default:"Your company" }} · recruiter</div>
+    <h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Hello, {{ request.user.first_name|default:"there" }}.</h1>
+  </div>
+  <div class="flex flex-wrap gap-3" data-reveal style="--d:.1s">
+    <a class="btn" href="{% url 'r_search' %}" data-flip>Search talent</a>
+    <a class="btn btn-primary" href="{% url 'r_job_new' %}" data-flip>Post a job</a>
+  </div>
+</div>
+
+<div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="card p-6" data-reveal><div class="caption">Open jobs</div><div class="display h-lg mt-5 mono" data-count="{{ kpi.open }}">{{ kpi.open }}</div></div>
+  <div class="card p-6" data-reveal style="--d:.05s"><div class="caption">New applicants</div><div class="display h-lg mt-5 mono accent" data-count="{{ kpi.new }}">{{ kpi.new }}</div></div>
+  <div class="card p-6" data-reveal style="--d:.1s"><div class="caption">In progress</div><div class="display h-lg mt-5 mono" data-count="{{ kpi.progress }}">{{ kpi.progress }}</div><div class="text-xs ink-3 mt-2">shortlisted · interview · offer</div></div>
+  <div class="card p-6" data-reveal style="--d:.15s"><div class="caption">Talent pool</div><div class="display h-lg mt-5 mono" data-count="{{ pool_size }}">{{ pool_size }}</div><div class="text-xs ink-3 mt-2">CVs ranked for every job</div></div>
+</div>
+
+<div class="mt-14 grid lg:grid-cols-12 gap-8">
+  <section class="lg:col-span-8">
+    <div class="flex items-center justify-between">
+      <h2 class="h-md">Your jobs</h2>
+      <span class="caption">{{ jobs|length }} total</span>
+    </div>
+    <hr class="dash mt-5">
+    {% if jobs %}
+      <ul>
+        {% for j in jobs %}
+        <li data-reveal style="--d:{{ forloop.counter0|stringformat:'d' }}0ms">
+          <a href="{% url 'r_job' j.pk %}" class="group grid grid-cols-12 items-center gap-4 py-5 border-b" style="border-color:var(--line)">
+            <div class="col-span-12 sm:col-span-6 flex items-center gap-4 min-w-0">
+              <span class="logo-tile w-11 h-11 text-lg">{{ j.company_initial }}</span>
+              <div class="min-w-0">
+                <div class="ink font-medium truncate group-hover:text-[var(--accent)] transition-colors">{{ j.title }}</div>
+                <div class="text-sm ink-3 truncate">{{ j.category|humancat|default:"Uncategorised" }}{% if j.location %} · {{ j.location }}{% endif %}</div>
+              </div>
+            </div>
+            <div class="col-span-4 sm:col-span-2">
+              {% if j.is_active %}<span class="status status-offer">Open</span>{% else %}<span class="status status-rejected">Closed</span>{% endif %}
+            </div>
+            <div class="col-span-4 sm:col-span-2 text-sm">
+              <span class="mono ink">{{ j.n_pipeline }}</span> <span class="ink-3">in pipeline</span>
+              {% if j.n_new %}<div class="text-xs accent mono">{{ j.n_new }} new</div>{% endif %}
+            </div>
+            <div class="col-span-4 sm:col-span-2 text-right" title="Best cosine similarity of any CV in the pool">
+              {% if j.best_score is not None %}<div class="mono ink">{{ j.best_score|score3 }}</div><div class="caption" style="font-size:9px">best match</div>{% else %}<span class="ink-3 text-sm">–</span>{% endif %}
+            </div>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="card p-10 mt-6 text-center" style="border-style:dashed">
+        <div class="h-md">No jobs yet.</div>
+        <p class="body mt-3">Post your first job: the talent pool is ranked for it the moment you save.</p>
+        <a class="btn btn-primary mt-6" href="{% url 'r_job_new' %}" data-flip>Post a job</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="lg:col-span-4">
+    <div class="flex items-center justify-between">
+      <h2 class="h-md">Latest activity</h2>
+      <span class="caption">pipeline</span>
+    </div>
+    <hr class="dash mt-5">
+    {% if recent %}
+      <ul class="mt-2">
+        {% for a in recent %}
+          <li class="py-4 border-b flex items-center gap-3" style="border-color:var(--line)">
+            <span class="avatar w-9 h-9 text-xs">{{ a.candidate.initials }}</span>
+            <div class="min-w-0 flex-1">
+              <a href="{% url 'r_candidate' a.job_id a.candidate_id %}" class="ink text-sm font-medium link-u truncate block">{{ a.candidate.name }}</a>
+              <div class="text-xs ink-3 truncate">{% if a.origin == "invited" %}invited to{% else %}applied to{% endif %} {{ a.job.title }} · {{ a.created_at|naturaltime }}</div>
+            </div>
+            <span class="mono text-sm ink" title="cosine similarity">{{ a.fit_score|score3 }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="body mt-6">No applications yet. Invite people from a job's “Best matches” tab.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

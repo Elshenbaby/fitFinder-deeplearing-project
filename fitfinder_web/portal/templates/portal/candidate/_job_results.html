@@ -1,0 +1,37 @@
+{% load ff %}
+<div id="job-results" class="dim-on-load transition-opacity">
+  <div class="flex items-center justify-between mb-4">
+    <span class="caption">{{ total }} job{{ total|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</span>
+    <span class="caption">fit = cosine similarity</span>
+  </div>
+  <ul class="space-y-3">
+    {% for j in page %}
+      <li data-reveal style="--d:{{ forloop.counter0 }}0ms">
+        <a href="{% url 'c_job' j.pk %}" class="card card-hover glow p-5 grid grid-cols-12 gap-5 items-center">
+          <div class="col-span-12 sm:col-span-7 flex items-center gap-4 min-w-0">
+            <span class="logo-tile w-12 h-12 text-lg">{{ j.company_initial }}</span>
+            <div class="min-w-0">
+              <div class="ink font-medium truncate">{{ j.title }}</div>
+              <div class="text-sm ink-3 truncate">{{ j.company|default:"Imported job" }}{% if j.location %} · {{ j.location }}{% endif %}{% if j.employment_type %} · {{ j.get_employment_type_display }}{% endif %}{% if j|salary %} · {{ j|salary }}{% endif %}</div>
+            </div>
+          </div>
+          <div class="col-span-8 sm:col-span-3 text-xs space-y-1.5">
+            <div class="flex justify-between"><span class="ink-3">Skills you have</span><span class="mono ink">{{ j.have|length }}</span></div>
+            <div class="flex justify-between"><span class="ink-3">Skills to add</span><span class="mono" style="color:var(--miss)">{{ j.to_add|length }}</span></div>
+            {% if j.pk in applied %}<span class="status status-applied">applied</span>{% endif %}
+          </div>
+          <div class="col-span-4 sm:col-span-2 flex justify-end">{% include "portal/partials/ring.html" with score=j.fit_score size=58 label=1 %}</div>
+        </a>
+      </li>
+    {% empty %}
+      <li class="card p-10 body text-center" style="border-style:dashed">No open jobs match these filters.</li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+  <nav class="mt-8 flex items-center justify-between">
+    {% if page.has_previous %}<a class="btn btn-sm" hx-get="?{% if q %}q={{ q|urlencode }}&{% endif %}category={{ category|urlencode }}&type={{ etype }}&level={{ level }}&sort={{ sort }}&page={{ page.previous_page_number }}" hx-target="#job-results" hx-swap="outerHTML" hx-push-url="true" href="?page={{ page.previous_page_number }}" data-flip>Previous</a>{% else %}<span></span>{% endif %}
+    <span class="caption">page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-sm" hx-get="?{% if q %}q={{ q|urlencode }}&{% endif %}category={{ category|urlencode }}&type={{ etype }}&level={{ level }}&sort={{ sort }}&page={{ page.next_page_number }}" hx-target="#job-results" hx-swap="outerHTML" hx-push-url="true" href="?page={{ page.next_page_number }}" data-flip>Next</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</div>

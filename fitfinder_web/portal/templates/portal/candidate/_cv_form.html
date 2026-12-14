@@ -1,0 +1,19 @@
+{% csrf_token %}
+{% if form.non_field_errors %}<div class="card-2 p-4 text-sm" style="color:var(--miss);border-color:rgba(255,163,133,.35)">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+<div class="grid sm:grid-cols-3 gap-5">
+  <label class="block sm:col-span-3"><span class="ff-label caption">Headline</span>{{ form.headline }}</label>
+  <label class="block sm:col-span-2"><span class="ff-label caption">Field</span>{{ form.category }}<datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist></label>
+  <label class="block"><span class="ff-label caption">Location</span>{{ form.location }}</label>
+</div>
+<div class="card-2 p-5" data-file-box>
+  <span class="ff-label caption">CV as PDF</span>
+  {{ form.cv_file }}
+  <div data-file-msg aria-live="polite"></div>
+  {% for e in form.cv_file.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}
+  <p class="text-xs ink-3 mt-3">Max {{ settings_max|default:5 }} MB. PDFs need a text layer: scanned images can't be read.</p>
+</div>
+<label class="block">
+  <span class="ff-label caption">…or paste your CV</span>
+  <textarea name="cv_text" class="ff-input" rows="10" placeholder="Experience, skills, education..."
+            hx-post="{% url 'skills_preview' %}" hx-trigger="input changed delay:400ms, load" hx-target="#skills-live">{{ form.cv_text.value|default:"" }}</textarea>
+</label>

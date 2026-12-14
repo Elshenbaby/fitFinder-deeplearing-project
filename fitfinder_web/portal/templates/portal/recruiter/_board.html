@@ -1,0 +1,33 @@
+{% load ff %}
+<div id="board" class="board scroll-thin">
+  {% for col in board.columns %}
+    <section class="board-col" aria-label="{{ col.label }}">
+      <header class="flex items-center justify-between pb-3 mb-3 border-b border-dashed" style="border-color:var(--line-2)">
+        <span class="status status-{{ col.key }}">{{ col.label }}</span>
+        <span class="mono text-sm ink-3">{{ col.items|length }}</span>
+      </header>
+      <div class="space-y-2.5">
+        {% for a in col.items %}
+          <article class="card-2 p-3.5">
+            <div class="flex items-start gap-3">
+              {% include "portal/partials/ring.html" with score=a.fit_score size=44 fs="10.5px" stroke=4 %}
+              <div class="min-w-0 flex-1">
+                <a class="ink text-sm font-medium link-u truncate block" href="{% url 'r_candidate' job.pk a.candidate_id %}">{{ a.candidate.name }}</a>
+                <div class="text-xs ink-3 truncate">{{ a.candidate.category|humancat|default:"–" }}</div>
+                <div class="text-[11px] mono ink-3 mt-1">{% if a.origin == "invited" %}invited{% else %}applied{% endif %} · {{ a.matched|length }}/{{ job.skills|length }} skills</div>
+              </div>
+            </div>
+            <form class="mt-3" hx-post="{% url 'r_set_status' a.pk %}" hx-trigger="change" hx-target="#board" hx-swap="outerHTML">
+              <select name="status" class="ff-input text-xs" style="padding:7px 34px 7px 10px;font-size:12px;border-radius:10px" aria-label="Move {{ a.candidate.name }}">
+                {% for key, label in a.STATUS %}<option value="{{ key }}" {% if key == a.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </form>
+          </article>
+        {% empty %}
+          <div class="text-xs ink-3 py-6 text-center border border-dashed rounded-xl" style="border-color:var(--line)">empty</div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+{% if not board.total %}<p class="body mt-6">No one in the pipeline yet. Open <a class="ink link-u" href="?tab=matches">Best matches</a> and press “Add to pipeline”.</p>{% endif %}

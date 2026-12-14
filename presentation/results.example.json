@@ -1,0 +1,14 @@
+{
+  "headline": "Fine-tuning gives the best ranking on unseen jobs",
+  "table": {
+    "M1 TF-IDF":              {"nDCG@10": 0.0, "P@5": 0.0, "MRR": 0.0, "macro-F1": 0.0, "ROC-AUC": 0.0},
+    "M2 MiniLM (pretrained)": {"nDCG@10": 0.0, "P@5": 0.0, "MRR": 0.0, "macro-F1": 0.0, "ROC-AUC": 0.0},
+    "M3 MiniLM (fine-tuned)": {"nDCG@10": 0.0, "P@5": 0.0, "MRR": 0.0, "macro-F1": 0.0, "ROC-AUC": 0.0}
+  },
+  "takeaway": "One or two sentences with the main finding, written from the real numbers.",
+  "stuffing": {"tfidf": "0%", "ft": "0%"},
+  "chunk": "nDCG@10 truncate 0.000 vs chunk 0.000 (fine-tuned model)",
+  "tsne": "Silhouette 0.000 pretrained vs 0.000 fine-tuned",
+  "notes": "Speaker notes for the results slide.",
+  "closing": "Speaker notes for the closing slide."
+}

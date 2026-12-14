@@ -1,0 +1,32 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-6">
+  <div><div class="caption">Admin</div><h1 class="display h-lg mt-3">Users</h1></div>
+  <div class="flex flex-wrap gap-2">
+    <a class="pill {% if not role %}pill-accent{% endif %}" href="?">All</a>
+    {% for k, v in roles %}<a class="pill {% if role == k %}pill-accent{% endif %}" href="?role={{ k }}">{{ v }}</a>{% endfor %}
+  </div>
+</div>
+<div class="mt-8 card overflow-x-auto scroll-thin">
+  <table class="ff">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Company</th><th>Jobs</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for u in page %}
+        <tr>
+          <td><span class="flex items-center gap-3"><span class="avatar w-8 h-8 text-xs">{{ u|initials }}</span><span class="ink">{{ u.get_full_name|default:u.username }}</span>{% if u.profile.is_demo %}<span class="pill" style="height:20px;font-size:9px">demo</span>{% endif %}</span></td>
+          <td class="mono text-xs">{{ u.email }}</td>
+          <td>{{ u.profile.get_role_display|default:"–" }}</td>
+          <td>{{ u.profile.company|default:"–" }}</td>
+          <td class="mono">{{ u.n_jobs }}</td>
+          <td class="text-xs">{{ u.date_joined|naturaltime }}</td>
+          <td>{% if u.is_active %}<span class="status status-offer">active</span>{% else %}<span class="status status-rejected">disabled</span>{% endif %}</td>
+          <td class="text-right">{% if u != request.user %}<form method="post" action="{% url 'ops_user_toggle' u.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm" data-flip>{% if u.is_active %}Disable{% else %}Enable{% endif %}</button></form>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "portal/ops/_pager.html" %}
+{% endblock %}

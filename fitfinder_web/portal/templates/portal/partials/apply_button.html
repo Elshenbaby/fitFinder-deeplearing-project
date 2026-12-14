@@ -1,0 +1,14 @@
+<div id="apply-box" aria-live="polite">
+{% if app %}
+  <div class="flex flex-wrap items-center gap-3">
+    <span class="btn btn-lg is-done w-full sm:w-auto"><span class="dot dot-live"></span>{% if app.origin == "invited" %}Shortlisted by the recruiter{% else %}Applied{% endif %}</span>
+    <span class="status status-{{ app.status }}">{{ app.get_status_display }}</span>
+  </div>
+  {% if just_applied %}<p class="mt-3 text-sm ink-2">Sent. The recruiter sees your CV with its fit score and skills. Track it under <a class="link-u ink" href="{% url 'c_applications' %}">Applications</a>.</p>{% endif %}
+{% else %}
+  <form hx-post="{% url 'c_apply' job.pk %}" hx-target="#apply-box" hx-swap="outerHTML" method="post" action="{% url 'c_apply' job.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-lg w-full sm:w-auto" data-flip>Apply with my CV</button>
+  </form>
+{% endif %}
+</div>

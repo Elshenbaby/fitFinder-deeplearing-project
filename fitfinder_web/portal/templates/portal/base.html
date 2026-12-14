@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0b0a">
+  <title>{% block title %}FitFinder{% endblock %} · FitFinder</title>
+  <meta name="description" content="FitFinder ranks CVs for a job, and jobs for a CV, by meaning instead of keywords.">
+  <script>document.documentElement.classList.replace("no-js", "js")</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffedd6'/%3E%3Ccircle cx='13' cy='16' r='6.5' fill='none' stroke='%230c0b0a' stroke-width='2.4'/%3E%3Ccircle cx='19' cy='16' r='6.5' fill='none' stroke='%23f25c1e' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <link rel="stylesheet" href="{% static 'portal/app.css' %}">
+  <script src="{% static 'portal/app.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="{% block body_class %}{% endblock %}">
+  {% include "portal/partials/messages.html" %}
+  {% block body %}{% endblock %}
+</body>
+</html>

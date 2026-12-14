@@ -1,0 +1,46 @@
+{% extends "portal/app_base.html" %}
+{% block title %}{% if editing %}Edit job{% else %}Post a job{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-6xl">
+  {% if editing %}<a href="{% url 'r_job' job.pk %}" class="caption link-u">← back to the job</a>{% endif %}
+  <div class="caption mt-4" data-reveal>{% if editing %}Edit{% else %}New job{% endif %}</div>
+  <h1 class="display h-xl mt-4" data-reveal style="--d:.05s">{% if editing %}{{ job.title }}{% else %}Describe the role.{% endif %}</h1>
+  <p class="body-lg mt-5 max-w-2xl" data-reveal style="--d:.1s">The description is what the model reads: write it the way you'd explain the job to a person. When you save, it's embedded once and the whole talent pool is ranked.</p>
+
+  <form method="post" class="mt-12 grid lg:grid-cols-12 gap-8" novalidate>
+    {% csrf_token %}
+    <div class="lg:col-span-8 space-y-6">
+      {% if form.non_field_errors %}<div class="card-2 p-4 text-sm" style="color:var(--miss)">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="grid sm:grid-cols-2 gap-5">
+        <label class="block"><span class="ff-label caption">Job title</span>{{ form.title }}{% for e in form.title.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+        <label class="block"><span class="ff-label caption">Company</span>{{ form.company }}{% for e in form.company.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+        <label class="block"><span class="ff-label caption">Category</span>{{ form.category }}<datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist></label>
+        <label class="block"><span class="ff-label caption">Location</span>{{ form.location }}</label>
+        <label class="block"><span class="ff-label caption">Employment type</span>{{ form.employment_type }}</label>
+        <label class="block"><span class="ff-label caption">Seniority</span>{{ form.seniority }}</label>
+        <label class="block"><span class="ff-label caption">Salary from (USD / year)</span>{{ form.salary_min }}</label>
+        <label class="block"><span class="ff-label caption">Salary to (USD / year)</span>{{ form.salary_max }}{% for e in form.salary_max.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}</label>
+      </div>
+      <label class="block">
+        <span class="ff-label caption">Description</span>
+        <textarea name="description" class="ff-input" rows="14" placeholder="{{ form.description.field.widget.attrs.placeholder }}"
+                  hx-post="{% url 'skills_preview' %}" hx-trigger="input changed delay:400ms, load" hx-target="#skills-live">{{ form.description.value|default:"" }}</textarea>
+        {% for e in form.description.errors %}<div class="ff-error">{{ e }}</div>{% endfor %}
+      </label>
+    </div>
+    <aside class="lg:col-span-4">
+      <div class="card p-6 lg:sticky lg:top-24">
+        <div id="skills-live" aria-live="polite">{% include "portal/partials/skills_preview.html" %}</div>
+        <hr class="dash my-6">
+        <div class="caption">What happens on save</div>
+        <ol class="mt-4 space-y-3 text-sm ink-2">
+          <li class="flex gap-3"><span class="mono accent">01</span>Text cleaned (contacts and links removed)</li>
+          <li class="flex gap-3"><span class="mono accent">02</span>Embedded into 384 numbers</li>
+          <li class="flex gap-3"><span class="mono accent">03</span>Every CV in the pool ranked by cosine</li>
+        </ol>
+        <button class="btn btn-primary btn-lg w-full mt-8" data-flip>{% if editing %}Save changes{% else %}Publish and rank{% endif %}</button>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

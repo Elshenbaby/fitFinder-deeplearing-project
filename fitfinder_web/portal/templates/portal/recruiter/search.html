@@ -1,0 +1,33 @@
+{% extends "portal/app_base.html" %}
+{% block title %}Talent search{% endblock %}
+{% block content %}
+<div class="caption" data-reveal>Talent search</div>
+<h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Describe who you need.</h1>
+<p class="body-lg mt-5 max-w-2xl" data-reveal style="--d:.1s">Paste a job description, a few lines or a list of skills. Nothing is saved: your text is embedded once and compared with every CV.</p>
+
+<div class="mt-12 grid lg:grid-cols-12 gap-8">
+  <form class="lg:col-span-4 space-y-5" method="post" hx-post="{% url 'r_search' %}" hx-target="#search-results" hx-indicator="#s-spin">
+    {% csrf_token %}
+    <textarea name="text" class="ff-input" rows="11" required placeholder="e.g. Registered nurse for a surgical ward: patient care, medication administration, teamwork.">{{ text }}</textarea>
+    <label class="flex items-center justify-between gap-3">
+      <span class="caption">Results <output id="sk-out" class="mono ink">{{ k }}</output></span>
+      <input type="range" class="ff-range" name="k" min="5" max="50" value="{{ k }}" data-out="sk-out">
+    </label>
+    <select name="category" class="ff-input" aria-label="CV category">
+      <option value="">All CV categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <div class="flex items-center gap-4">
+      <button class="btn btn-primary btn-lg" data-flip>Search the pool</button>
+      <span id="s-spin" class="htmx-indicator flex items-center gap-2 caption"><span class="spinner"></span>ranking</span>
+    </div>
+  </form>
+  <div class="lg:col-span-8" id="search-results">
+    {% if results is not None %}{% include "portal/recruiter/_search_results.html" %}{% else %}
+      <div class="card p-10 min-h-[300px] flex flex-col justify-end" style="border-style:dashed">
+        <div class="display h-lg ink-3">Results appear here.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

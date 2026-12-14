@@ -1,0 +1,46 @@
+{# Ranked CVs for a job. Expects: results (CandidateMatch list), error, n_skills_need (optional) #}
+<div id="shortlist" class="fade-while-loading transition-opacity">
+  {% if error %}
+    <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ error }}</div>
+  {% elif not results %}
+    <div class="rounded-lg border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">
+      No CVs to rank yet. Import the pool with <code>python manage.py import_pool</code> or upload a CV.
+    </div>
+  {% else %}
+    <div class="hidden md:grid grid-cols-12 gap-4 px-4 pb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+      <div class="col-span-1">Rank</div><div class="col-span-2">Fit score</div><div class="col-span-2">Category</div>
+      <div class="col-span-4">Skills (job's skills found / missing in CV)</div><div class="col-span-3">CV preview</div>
+    </div>
+    <ol class="space-y-3">
+    {% for m in results %}
+      <li class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-1 text-2xl font-semibold text-slate-400">#{{ m.rank }}</div>
+          <div class="md:col-span-2">{% include "matching/partials/score.html" with score=m.score %}</div>
+          <div class="md:col-span-2 text-sm">
+            <div class="font-medium text-slate-800">{{ m.candidate.category|default:"-" }}</div>
+            <a class="text-xs text-indigo-600 hover:underline" href="{{ m.candidate.get_absolute_url }}">{{ m.candidate.name }}</a>
+          </div>
+          <div class="md:col-span-4 space-y-2">
+            {% include "matching/partials/chips.html" with skills=m.matched color="green" empty="no listed skills matched" %}
+            {% if m.missing %}{% include "matching/partials/chips.html" with skills=m.missing color="red" %}{% endif %}
+          </div>
+          <div class="md:col-span-3 text-xs text-slate-600">
+            {{ m.candidate.preview }}
+            <a class="block mt-1 text-indigo-600 hover:underline" href="{{ m.candidate.get_absolute_url }}">Full CV →</a>
+          </div>
+        </div>
+        <details class="mt-3 text-sm">
+          <summary class="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-700">Why this match?</summary>
+          <div class="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
+            <p><strong>Score {{ m.score|floatformat:3 }}</strong>: cosine similarity between the job's embedding and this CV's embedding (1 = same direction, 0 = unrelated). It ranks #{{ m.rank }} of the CVs shown.</p>
+            <p><strong>Matched skills ({{ m.matched|length }}):</strong> {{ m.matched|join:", "|default:"none" }}</p>
+            <p><strong>Missing skills ({{ m.missing|length }}):</strong> {{ m.missing|join:", "|default:"none" }}</p>
+            <p class="text-slate-400">Skills come from a fixed list and are shown to explain the match; they do not change the score.</p>
+          </div>
+        </details>
+      </li>
+    {% endfor %}
+    </ol>
+  {% endif %}
+</div>

@@ -1,0 +1,31 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}CVs{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-6">
+  <div><div class="caption">Admin</div><h1 class="display h-lg mt-3">CVs</h1></div>
+  <form class="flex flex-wrap gap-2" method="get">
+    <input type="search" name="q" value="{{ q }}" class="ff-input" style="width:260px" placeholder="Name, category or CV text">
+    <select name="source" class="ff-input" style="width:auto" onchange="this.form.submit()"><option value="">All sources</option>{% for s in sources %}<option value="{{ s }}" {% if s == source %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </form>
+</div>
+<div class="mt-8 card overflow-x-auto scroll-thin">
+  <table class="ff">
+    <thead><tr><th>Candidate</th><th>Category</th><th>Source</th><th>Account</th><th>Skills</th><th>Applications</th><th>Added</th></tr></thead>
+    <tbody>
+      {% for c in page %}
+        <tr>
+          <td><a class="flex items-center gap-3 link-u" href="{% url 'ops_candidate' c.pk %}"><span class="avatar w-8 h-8 text-xs">{{ c.initials }}</span><span class="ink">{{ c.name }}</span></a></td>
+          <td class="text-xs">{{ c.category|humancat|default:"–" }}</td>
+          <td><span class="pill" style="height:22px;font-size:10px">{{ c.source }}</span></td>
+          <td class="mono text-xs">{{ c.user.email|default:"–" }}</td>
+          <td class="mono">{{ c.skills|length }}</td>
+          <td class="mono">{{ c.n_apps }}</td>
+          <td class="text-xs">{{ c.created_at|naturaltime }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "portal/ops/_pager.html" %}
+{% endblock %}

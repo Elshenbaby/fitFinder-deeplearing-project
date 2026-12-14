@@ -1,0 +1,28 @@
+{% extends "portal/app_base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+<div class="caption" data-reveal>Open jobs</div>
+<h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Every job, sorted by <span class="accent">you</span>.</h1>
+
+<div class="mt-10 grid lg:grid-cols-12 gap-8">
+  <form id="job-filters" class="lg:col-span-3 space-y-5 lg:sticky lg:top-24 self-start" hx-get="{% url 'c_jobs' %}" hx-target="#job-results" hx-swap="outerHTML"
+        hx-trigger="change, input from:#q delay:350ms" hx-push-url="true" hx-indicator="#j-spin">
+    <input id="q" type="search" name="q" value="{{ q }}" class="ff-input" placeholder="Search title, company, city">
+    <div>
+      <div class="caption mb-2">Sort</div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="choice"><input type="radio" name="sort" value="fit" {% if sort != "new" %}checked{% endif %}><span class="choice-card block text-center text-sm py-2.5">Best fit</span></label>
+        <label class="choice"><input type="radio" name="sort" value="new" {% if sort == "new" %}checked{% endif %}><span class="choice-card block text-center text-sm py-2.5">Newest</span></label>
+      </div>
+    </div>
+    <label class="block"><span class="caption ff-label">Category</span>
+      <select name="category" class="ff-input"><option value="">All</option>{% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label class="block"><span class="caption ff-label">Type</span>
+      <select name="type" class="ff-input"><option value="">Any</option>{% for k, v in types %}<option value="{{ k }}" {% if k == etype %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label class="block"><span class="caption ff-label">Seniority</span>
+      <select name="level" class="ff-input"><option value="">Any</option>{% for k, v in levels %}<option value="{{ k }}" {% if k == level %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <div class="flex items-center gap-3"><a class="caption link-u" href="{% url 'c_jobs' %}">reset</a><span id="j-spin" class="htmx-indicator"><span class="spinner"></span></span></div>
+  </form>
+  <div class="lg:col-span-9">{% include "portal/candidate/_job_results.html" %}</div>
+</div>
+{% endblock %}

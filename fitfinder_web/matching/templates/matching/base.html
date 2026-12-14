@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FitFinder{% endblock %} · FitFinder</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <style>
+    .htmx-indicator { opacity: 0; transition: opacity 150ms; }
+    .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+    .htmx-request.fade-while-loading, .htmx-request .fade-while-loading { opacity: .5; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="bg-white border-b border-slate-200">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <a href="{% url 'dashboard' %}" class="flex items-center gap-2 font-semibold text-lg text-indigo-700">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-white text-sm">F</span>
+        FitFinder
+      </a>
+      {% with p=request.path %}
+      <nav class="flex flex-wrap gap-1 text-sm">
+        <a href="{% url 'dashboard' %}" class="rounded-md px-3 py-1.5 {% if p == '/' %}bg-indigo-50 text-indigo-700 font-medium{% else %}hover:bg-slate-100{% endif %}">Dashboard</a>
+        <a href="{% url 'job_list' %}" class="rounded-md px-3 py-1.5 {% if '/jobs/' in p %}bg-indigo-50 text-indigo-700 font-medium{% else %}hover:bg-slate-100{% endif %}">Jobs</a>
+        <a href="{% url 'candidate_list' %}" class="rounded-md px-3 py-1.5 {% if '/candidates/' in p %}bg-indigo-50 text-indigo-700 font-medium{% else %}hover:bg-slate-100{% endif %}">Candidates</a>
+        <a href="{% url 'quick_match' %}" class="rounded-md px-3 py-1.5 {% if '/match/' in p %}bg-indigo-50 text-indigo-700 font-medium{% else %}hover:bg-slate-100{% endif %}">Quick match</a>
+        <a href="{% url 'admin:index' %}" class="rounded-md px-3 py-1.5 text-slate-500 hover:bg-slate-100">Admin</a>
+      </nav>
+      {% endwith %}
+      <span class="ml-auto text-xs rounded-full px-2.5 py-1 {% if ff_finetuned %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200{% else %}bg-amber-50 text-amber-800 ring-1 ring-amber-200{% endif %}"
+            title="Model used for embeddings">
+        {{ ff_model_label }}{% if ff_device %} · {{ ff_device }}{% endif %}
+      </span>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+      <span><strong class="text-slate-700">Decision support only: a person makes the final hiring decision.</strong></span>
+      <span>Fit score = cosine similarity of sentence-transformer embeddings. FitFinder prototype.</span>
+    </div>
+  </footer>
+</body>
+</html>

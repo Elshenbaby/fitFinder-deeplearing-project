@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% block title %}Please try again{% endblock %}
+{% block body %}
+<main class="min-h-screen flex items-center justify-center px-4">
+  <div class="max-w-lg w-full card p-8 md:p-10">
+    <div class="caption">Form not received</div>
+    <h1 class="display h-lg mt-4">That didn't go through.</h1>
+    <p class="body mt-5">
+      {% if upload %}Your upload was cut off before it reached FitFinder, so nothing was saved. This usually happens when
+      the page is submitted twice, or the file was still downloading from iCloud.{% else %}Your session's security check
+      didn't match. This happens after signing in or out in another tab, or when a page has been open for a long time.{% endif %}
+    </p>
+    <p class="body mt-3">Go back, then submit once and wait for the button to finish.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a class="btn btn-primary" href="{{ back }}" data-flip>Try again</a>
+      <a class="btn" href="{% url 'landing' %}" data-flip>Home</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

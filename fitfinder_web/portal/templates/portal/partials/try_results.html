@@ -1,0 +1,31 @@
+{% load ff %}
+{% if error %}
+  <div class="card p-5 text-sm" style="border-color:rgba(255,163,133,.35);color:var(--miss)">{{ error }}</div>
+{% elif not results %}
+  <div class="card p-6 text-sm ink-2">Nothing to rank yet. Import data with <code class="mono">manage.py import_pool</code> and <code class="mono">seed_demo</code>.</div>
+{% else %}
+  <div class="flex items-center justify-between mb-3">
+    <span class="caption">Top {{ results|length }} {% if mode == "jobs" %}open jobs{% else %}CVs from the pool{% endif %} · ranked by cosine</span>
+    <span class="caption">{{ query_skills|length }} skills detected</span>
+  </div>
+  <ol class="space-y-2.5">
+  {% for m in results %}
+    <li class="card-2 p-4 flex items-center gap-4" data-reveal style="--d:{{ forloop.counter0 }}00ms">
+      <span class="mono ink-3 w-6 text-sm">{{ m.rank|stringformat:"02d" }}</span>
+      {% include "portal/partials/ring.html" with score=m.score size=52 fs="12px" %}
+      <div class="min-w-0 flex-1">
+        {% if mode == "jobs" %}
+          <div class="ink font-medium truncate">{{ m.job.title }}</div>
+          <div class="text-sm ink-3 truncate">{{ m.job.company|default:"Imported job" }}{% if m.job.location %} · {{ m.job.location }}{% endif %}</div>
+          <div class="mt-2">{% include "portal/partials/chips.html" with skills=m.have kind="ok" empty="no listed skills shared" %}</div>
+        {% else %}
+          <div class="ink font-medium">{{ m.candidate.category|humancat|default:"CV" }}</div>
+          <div class="text-xs ink-3 mono mt-0.5">CV text hidden on the public demo</div>
+          <div class="mt-2">{% include "portal/partials/chips.html" with skills=m.matched kind="ok" empty="no listed skills matched" %}</div>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+  <p class="mt-4 text-xs ink-3">Scores are raw cosine similarities from the loaded model. Sign in to see full CVs, pipelines and skills to add.</p>
+{% endif %}

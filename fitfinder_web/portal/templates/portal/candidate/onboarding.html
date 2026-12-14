@@ -1,0 +1,18 @@
+{% extends "portal/app_base.html" %}
+{% block title %}Add your CV{% endblock %}
+{% block content %}
+<div class="grid lg:grid-cols-12 gap-10">
+  <div class="lg:col-span-5">
+    <div class="caption" data-reveal>Step 1 of 1</div>
+    <h1 class="display h-xl mt-4" data-reveal style="--d:.05s">Add your CV.<br><span class="ink-3">We'll do the rest.</span></h1>
+    <p class="body-lg mt-6" data-reveal style="--d:.1s">Your CV is cleaned (contact details removed), embedded once, and compared with every open job. You'll see your best fits and the skills worth adding.</p>
+    <div class="mt-10 card p-6" data-reveal style="--d:.15s">
+      <div id="skills-live" aria-live="polite">{% include "portal/partials/skills_preview.html" %}</div>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" data-busy="Reading your CV…" class="lg:col-span-7 space-y-6" novalidate data-reveal style="--d:.1s">
+    {% include "portal/candidate/_cv_form.html" %}
+    <button class="btn btn-primary btn-lg" data-flip>Find my jobs</button>
+  </form>
+</div>
+{% endblock %}

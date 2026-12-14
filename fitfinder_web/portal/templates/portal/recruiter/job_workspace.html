@@ -1,0 +1,76 @@
+{% extends "portal/app_base.html" %}
+{% load ff humanize %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'r_dashboard' %}" class="caption link-u">← all jobs</a>
+
+<div class="mt-6 flex flex-wrap items-start justify-between gap-6">
+  <div class="flex items-start gap-5 min-w-0">
+    <span class="logo-tile w-16 h-16 text-2xl">{{ job.company_initial }}</span>
+    <div class="min-w-0">
+      <div class="caption">{{ job.company|default:"Imported job" }}</div>
+      <h1 class="display h-lg mt-2 max-w-4xl">{{ job.title }}</h1>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% if job.is_active %}<span class="pill pill-accent"><span class="dot dot-live"></span>Open</span>{% else %}<span class="pill">Closed</span>{% endif %}
+        {% if job.category %}<span class="pill">{{ job.category|humancat }}</span>{% endif %}
+        {% if job.location %}<span class="pill">{{ job.location }}</span>{% endif %}
+        {% if job.employment_type %}<span class="pill">{{ job.get_employment_type_display }}</span>{% endif %}
+        {% if job.seniority %}<span class="pill">{{ job.get_seniority_display }}</span>{% endif %}
+        {% if job|salary %}<span class="pill">{{ job|salary }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <a class="btn btn-sm" href="{% url 'r_job_edit' job.pk %}" data-flip>Edit</a>
+    <form method="post" action="{% url 'r_job_toggle' job.pk %}">{% csrf_token %}<button class="btn btn-sm" data-flip>{% if job.is_active %}Close job{% else %}Reopen{% endif %}</button></form>
+  </div>
+</div>
+
+<nav class="tabs mt-10" aria-label="Job sections">
+  <a class="tab {% if tab == 'matches' %}is-active{% endif %}" href="?tab=matches">Best matches</a>
+  <a class="tab {% if tab == 'pipeline' %}is-active{% endif %}" href="?tab=pipeline">Pipeline <span class="mono ink-3">({{ n_pipeline }})</span></a>
+  <a class="tab {% if tab == 'details' %}is-active{% endif %}" href="?tab=details">Job description</a>
+</nav>
+
+{% if tab == "pipeline" %}
+  <div class="mt-8 flex flex-wrap items-end justify-between gap-4">
+    <p class="body max-w-2xl">Everyone who applied or whom you invited, sorted by fit inside each column. Change a status and the card moves.</p>
+    <span class="caption">fit score = cosine similarity</span>
+  </div>
+  <div class="mt-6">{% include "portal/recruiter/_board.html" %}</div>
+
+{% elif tab == "details" %}
+  <div class="mt-10 grid lg:grid-cols-12 gap-10">
+    <article class="lg:col-span-8 prose-cv ink-2" style="font-size:15.5px">{{ job.description }}</article>
+    <aside class="lg:col-span-4 space-y-6">
+      <div class="card p-6">
+        <div class="caption">Skills found in the description ({{ job.skills|length }})</div>
+        <div class="mt-4">{% include "portal/partials/chips.html" with skills=job.skills empty="none from the skills list" %}</div>
+      </div>
+      <div class="card p-6 text-sm ink-2">
+        <div class="caption mb-3">Embedding</div>
+        Model: <span class="mono ink">{{ job.embedding_model|default:"–" }}</span><br>
+        Posted {{ job.created_at|naturaltime }}
+      </div>
+    </aside>
+  </div>
+
+{% else %}
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-6">
+    <p class="body max-w-xl">The whole talent pool, ranked for this job. <span class="ink">Green</span> skills are in the job and the CV; <span style="color:var(--miss)">orange</span> ones are in the job but missing from the CV.</p>
+    <form class="flex flex-wrap items-center gap-6" hx-get="{% url 'r_job' job.pk %}" hx-target="#matches" hx-swap="outerHTML"
+          hx-trigger="change" hx-push-url="true" hx-indicator="#m-spin" hx-vals='{"partial": "matches", "tab": "matches"}'>
+      <label class="flex items-center gap-3">
+        <span class="caption">Top <output id="k-out" class="mono ink">{{ k }}</output></span>
+        <input type="range" class="ff-range" name="k" min="5" max="50" value="{{ k }}" data-out="k-out" aria-label="How many candidates">
+      </label>
+      <select name="category" class="ff-input" style="width:auto;padding-top:9px;padding-bottom:9px" aria-label="Filter by CV category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c|humancat }}</option>{% endfor %}
+      </select>
+      <span id="m-spin" class="htmx-indicator"><span class="spinner"></span></span>
+    </form>
+  </div>
+  <div class="mt-6">{% include "portal/recruiter/_matches.html" %}</div>
+{% endif %}
+{% endblock %}
